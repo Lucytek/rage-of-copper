@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/handheld_mace",
+  "textures": { "layer0": "rame_elettrico:item/infused_mace_charge5" }
+}

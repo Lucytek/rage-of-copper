@@ -1,0 +1,34 @@
+{
+    "variants":  {
+                     "rings=0":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r0"
+                                 },
+                     "rings=1":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r1"
+                                 },
+                     "rings=2":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r2"
+                                 },
+                     "rings=3":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r3"
+                                 },
+                     "rings=4":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r4"
+                                 },
+                     "rings=5":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r5"
+                                 },
+                     "rings=6":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r6"
+                                 },
+                     "rings=7":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r7"
+                                 },
+                     "rings=8":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r8"
+                                 },
+                     "rings=9":  {
+                                     "model":  "rame_elettrico:block/tesla_coil_r9"
+                                 }
+                 }
+}

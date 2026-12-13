@@ -1,0 +1,17 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "entries": [
+      { "threshold": 0.0001, "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_charge1" } },
+      { "threshold": 0.125, "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_charge2" } },
+      { "threshold": 0.25, "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_charge3" } },
+      { "threshold": 0.375, "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_charge4" } },
+      { "threshold": 0.5, "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_charge5" } },
+      { "threshold": 0.625, "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_charge6" } },
+      { "threshold": 0.75, "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_full" } }
+    ],
+    "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_sword_empty" }
+  }
+}

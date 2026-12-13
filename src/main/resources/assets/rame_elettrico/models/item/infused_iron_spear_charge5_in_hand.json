@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/spear_in_hand",
+  "textures": { "layer0": "rame_elettrico:item/infused_iron_spear_charge5_in_hand" }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["CRC", "GOG", "UUU"],
+  "key": {
+    "C": "minecraft:oxidized_chiseled_copper",
+    "R": "minecraft:lightning_rod",
+    "G": "minecraft:oxidized_copper_grate",
+    "O": "minecraft:oxidized_copper",
+    "U": "minecraft:oxidized_cut_copper"
+  },
+  "result": { "id": "rame_elettrico:oxidized_altar", "count": 1 }
+}

@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": { "layer0": "rame_elettrico:item/infused_golden_pickaxe_charge3" }
+}

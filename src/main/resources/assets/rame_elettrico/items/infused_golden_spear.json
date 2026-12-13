@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "entries": [
+      { "threshold": 0.0001, "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge1" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge1_in_hand" } } },
+      { "threshold": 0.125, "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge2" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge2_in_hand" } } },
+      { "threshold": 0.25, "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge3" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge3_in_hand" } } },
+      { "threshold": 0.375, "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge4" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge4_in_hand" } } },
+      { "threshold": 0.5, "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge5" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge5_in_hand" } } },
+      { "threshold": 0.625, "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge6" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_charge6_in_hand" } } },
+      { "threshold": 0.75, "model": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_full" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_full_in_hand" } } }
+    ],
+    "fallback": { "type": "minecraft:select", "property": "minecraft:display_context", "cases": [ { "when": ["gui", "ground", "fixed", "on_shelf"], "model": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_empty" } } ], "fallback": { "type": "minecraft:model", "model": "rame_elettrico:item/infused_golden_spear_empty_in_hand" } }
+  },
+  "swap_animation_scale": 1.95
+}

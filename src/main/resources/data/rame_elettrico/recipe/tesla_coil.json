@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["RBR", "IXI", "CCC"],
+  "key": {
+    "R": "minecraft:lightning_rod",
+    "B": "minecraft:copper_bulb",
+    "I": "minecraft:copper_ingot",
+    "X": "minecraft:redstone_block",
+    "C": "minecraft:copper_block"
+  },
+  "result": { "id": "rame_elettrico:tesla_coil", "count": 1 }
+}

@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "rame_elettrico:item/infused_golden_spear_charge1" }
+}

@@ -1,0 +1,22 @@
+{
+    "variants":  {
+                     "runes=0":  {
+                                     "model":  "rame_elettrico:block/oxidized_altar_r0"
+                                 },
+                     "runes=1":  {
+                                     "model":  "rame_elettrico:block/oxidized_altar_r1"
+                                 },
+                     "runes=2":  {
+                                     "model":  "rame_elettrico:block/oxidized_altar_r2"
+                                 },
+                     "runes=3":  {
+                                     "model":  "rame_elettrico:block/oxidized_altar_r3"
+                                 },
+                     "runes=4":  {
+                                     "model":  "rame_elettrico:block/oxidized_altar_r4"
+                                 },
+                     "runes=5":  {
+                                     "model":  "rame_elettrico:block/oxidized_altar_r5"
+                                 }
+                 }
+}
