@@ -13,8 +13,16 @@ public class ProvaInGioco implements FabricClientGameTest {
 		ctx.runOnClient(mc -> System.out.println("[PROVA] " + what + ": " + mc.hitResult.getType() + " " + mc.hitResult.getLocation()));
 	}
 
+	/** Foto pulita: niente notifiche in alto. */
+	private static void shot(ClientGameTestContext ctx, String name) {
+		ctx.runOnClient(mc -> mc.getToastManager().clear());
+		ctx.waitTick();
+		ctx.takeScreenshot(name);
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		ctx.getInput().resizeWindow(1600, 900);
 		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
 			sp.getClientWorld().waitForChunksRender();
 			TestServerContext s = sp.getServer();
@@ -32,12 +40,14 @@ public class ProvaInGioco implements FabricClientGameTest {
 			s.runCommand("item replace entity @a hotbar.5 with minecraft:iron_sword");
 			s.runCommand("item replace entity @a hotbar.6 with minecraft:oxidized_copper 16");
 			ctx.waitTicks(30);
-			ctx.takeScreenshot("01_barra");
+			shot(ctx, "01_barra");
+			// da qui foto senza interfaccia, come con F1
+			ctx.runOnClient(mc -> mc.options.hideGui = true);
 
 			// menu creativo della mod
 			ctx.runOnClient(mc -> mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true)));
 			ctx.waitTicks(10);
-			ctx.takeScreenshot("04_menu_creativo");
+			shot(ctx, "04_menu_creativo");
 			ctx.setScreen(() -> null);
 
 			// altare a mano vuota: la finestra deve dire cosa manca
@@ -46,7 +56,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			hit(ctx, "altare");
 			ctx.getInput().pressKey(o -> o.keyUse);
 			ctx.waitTicks(15);
-			ctx.takeScreenshot("05_altare");
+			shot(ctx, "05_altare");
 			ctx.setScreen(() -> null);
 
 			// bobina: spada scarica a 100, poi rame ossidato
@@ -58,25 +68,25 @@ public class ProvaInGioco implements FabricClientGameTest {
 			hit(ctx, "bobina");
 			ctx.getInput().pressKey(o -> o.keyUse);
 			ctx.waitTicks(15);
-			ctx.takeScreenshot("06_bobina_arma");
+			shot(ctx, "06_bobina_arma");
 			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(6));
 			ctx.waitTicks(3);
 			hit(ctx, "bobina rame");
 			ctx.getInput().pressKey(o -> o.keyUse);
 			ctx.waitTicks(4);
-			s.runCommand("tp @a 2.5 -59.6 -0.9 0 12");
+			s.runCommand("tp @a 2.2 -59.7 -0.4 -6 13");
 			ctx.waitTicks(6);
-			ctx.takeScreenshot("07_bobina_blocco_cade");
+			shot(ctx, "07_bobina_blocco_cade");
 			ctx.waitTicks(50);
-			ctx.takeScreenshot("07b_bobina_inizio");
+			shot(ctx, "07b_bobina_inizio");
 			ctx.waitTicks(55);
-			ctx.takeScreenshot("08_bobina_intensa");
+			shot(ctx, "08_bobina_intensa");
 			ctx.waitTicks(37);
-			ctx.takeScreenshot("08b_bobina_quasi");
+			shot(ctx, "08b_bobina_quasi");
 			ctx.waitTicks(8);
-			ctx.takeScreenshot("09_bobina_scoppio");
+			shot(ctx, "09_bobina_scoppio");
 			ctx.waitTicks(45);
-			ctx.takeScreenshot("09b_bobina_dopo");
+			shot(ctx, "09b_bobina_dopo");
 			s.runCommand("tp @a 0.5 -60 0.5 -45 22");
 			ctx.waitTicks(5);
 			sp.getServer().runOnServer(srv -> {
@@ -101,13 +111,13 @@ public class ProvaInGioco implements FabricClientGameTest {
 			hit(ctx, "mob");
 			ctx.getInput().pressKey(o -> o.keyAttack);
 			ctx.waitTicks(2);
-			ctx.takeScreenshot("10_spada_colpo");
+			shot(ctx, "10_spada_colpo");
 			ctx.waitTicks(10);
-			ctx.takeScreenshot("11_spada_catene");
+			shot(ctx, "11_spada_catene");
 			s.runCommand("kill @e[type=husk]");
 
 			// ---- ALTARE: arma che volteggia durante l'infusione ----
-			s.runCommand("tp @a 1.6 -59.6 0.2 25 22");
+			s.runCommand("tp @a 1.9 -59.9 -0.4 25 2");
 			s.runOnServer(srv -> {
 				var be = (it.rameelettrico.block.AltarBlockEntity) srv.overworld().getBlockEntity(new net.minecraft.core.BlockPos(0, -60, 2));
 				var inv = be.inventory();
@@ -116,19 +126,19 @@ public class ProvaInGioco implements FabricClientGameTest {
 				inv.setItem(4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_AXE));
 			});
 			ctx.waitTicks(30);
-			ctx.takeScreenshot("20_altare_riposo");
+			shot(ctx, "20_altare_riposo");
 			s.runOnServer(srv -> {
 				var be = (it.rameelettrico.block.AltarBlockEntity) srv.overworld().getBlockEntity(new net.minecraft.core.BlockPos(0, -60, 2));
 				be.tryStart(srv.getPlayerList().getPlayers().get(0));
 			});
 			ctx.waitTicks(25);
-			ctx.takeScreenshot("21_altare_inizio");
+			shot(ctx, "21_altare_inizio");
 			ctx.waitTicks(40);
-			ctx.takeScreenshot("22_altare_meta");
+			shot(ctx, "22_altare_meta");
 			ctx.waitTicks(28);
-			ctx.takeScreenshot("23_altare_fine");
+			shot(ctx, "23_altare_fine");
 			ctx.waitTicks(40);
-			ctx.takeScreenshot("24_altare_ascia_infusa");
+			shot(ctx, "24_altare_ascia_infusa");
 			s.runOnServer(srv -> {
 				var be = (it.rameelettrico.block.AltarBlockEntity) srv.overworld().getBlockEntity(new net.minecraft.core.BlockPos(0, -60, 2));
 				System.out.println("[PROVA] centro altare dopo: " + be.inventory().getItem(4));
@@ -151,9 +161,9 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			s.runCommand("tp @a 10.5 -58 4.5 180 25");
 			ctx.waitTicks(4);
-			ctx.takeScreenshot("30_lancia_campo");
+			shot(ctx, "30_lancia_campo");
 			ctx.waitTicks(14);
-			ctx.takeScreenshot("31_lancia_campo_dopo");
+			shot(ctx, "31_lancia_campo_dopo");
 			ctx.waitTicks(40);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(0, -62, -15, 20, -55, 5), e -> true))
@@ -179,9 +189,9 @@ public class ProvaInGioco implements FabricClientGameTest {
 			System.out.println("[PROVA] martello colpito=" + colpito);
 			s.runCommand("tp @a 20.5 -60 6.5 180 5");
 			ctx.waitTicks(2);
-			ctx.takeScreenshot("40_martello_fulmine");
+			shot(ctx, "40_martello_fulmine");
 			ctx.waitTicks(5);
-			ctx.takeScreenshot("41_martello_fulmine2");
+			shot(ctx, "41_martello_fulmine2");
 			ctx.waitTicks(30);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(15, -62, -5, 25, -55, 5), e -> true))

@@ -2,6 +2,19 @@
 
 Mod per **Minecraft 1.21.11** (Fabric) per giocare in singolo: infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
 
+## Screenshot
+
+| | |
+|---|---|
+| ![Infusione sull'altare ossidato](docs/screenshots/altare-infusione.jpg) | ![Arma infusa sopra l'altare](docs/screenshots/altare-finito.jpg) |
+| Infusione sull'altare ossidato | L'arma infusa resta sopra l'altare |
+| ![Ricarica nella bobina di Tesla](docs/screenshots/bobina-ricarica.jpg) | ![Fine della ricarica](docs/screenshots/bobina-scoppio.jpg) |
+| Ricarica nella bobina di Tesla | Fine della ricarica |
+| ![Colpo caricato della spada](docs/screenshots/spada-colpo.jpg) | ![Catene elettriche della spada](docs/screenshots/spada-catene.jpg) |
+| Colpo caricato della spada | Catene elettriche e Lentezza |
+| ![Campo elettrico della lancia](docs/screenshots/lancia-campo.jpg) | ![Fulmini del martello](docs/screenshots/martello-fulmini.jpg) |
+| Campo elettrico della lancia | Fulmini del martello dall'alto |
+
 ## Installazione
 
 1. Installa [Fabric Loader](https://fabricmc.net/use/) per Minecraft 1.21.11 (loader 0.20.1 o più recente).

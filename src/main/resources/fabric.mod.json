@@ -6,7 +6,7 @@
 	"description": "Infondi il rame nelle armi di ferro e d'oro: ogni colpo scarica elettricità. Si ricaricano nella bobina di Tesla.",
 	"authors": ["Lucytek"],
 	"contact": { "sources": "https://github.com/Lucytek/rage-of-copper" },
-	"license": "All-Rights-Reserved",
+	"license": "MIT",
 	"icon": "assets/rame_elettrico/icon.png",
 	"environment": "*",
 	"entrypoints": {
