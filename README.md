@@ -2,7 +2,7 @@
 
 # Rage of Copper
 
-Mod per **Minecraft 1.21.11** (Fabric) per giocare in singolo: infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
+Mod per **Minecraft 1.21.11** (Fabric): infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
 
 ## Screenshot
 
