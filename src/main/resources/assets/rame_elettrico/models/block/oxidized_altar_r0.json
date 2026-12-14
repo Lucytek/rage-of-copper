@@ -4,11 +4,19 @@
                      "particle":  "minecraft:block/oxidized_cut_copper",
                      "cut":  "minecraft:block/oxidized_cut_copper",
                      "chiseled":  "minecraft:block/oxidized_chiseled_copper",
-                     "bottom":  "minecraft:block/oxidized_copper",
+                     "bottom":  "rame_elettrico:block/altar_bottom",
                      "rod":  "minecraft:block/copper_block",
                      "rod_tip":  "minecraft:block/cut_copper",
-                     "rune":  "rame_elettrico:block/altar_rune",
-                     "rune_lit":  "rame_elettrico:block/altar_rune_lit",
+                     "rune0":  "rame_elettrico:block/altar_rune_0",
+                     "rune0_lit":  "rame_elettrico:block/altar_rune_0_lit",
+                     "rune1":  "rame_elettrico:block/altar_rune_1",
+                     "rune1_lit":  "rame_elettrico:block/altar_rune_1_lit",
+                     "rune2":  "rame_elettrico:block/altar_rune_2",
+                     "rune2_lit":  "rame_elettrico:block/altar_rune_2_lit",
+                     "rune3":  "rame_elettrico:block/altar_rune_3",
+                     "rune3_lit":  "rame_elettrico:block/altar_rune_3_lit",
+                     "rune4":  "rame_elettrico:block/altar_rune_4",
+                     "rune4_lit":  "rame_elettrico:block/altar_rune_4_lit",
                      "pool":  "rame_elettrico:block/altar_pool",
                      "pool_lit":  "rame_elettrico:block/altar_pool_lit"
                  },
@@ -576,7 +584,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -585,7 +593,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -594,7 +602,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -603,7 +611,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -612,7 +620,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune0"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -621,7 +629,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 }
                                    }
                      },
@@ -644,7 +652,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -653,7 +661,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -662,7 +670,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -671,7 +679,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -680,7 +688,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune0"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -689,7 +697,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 }
                                    }
                      },
@@ -712,7 +720,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -721,7 +729,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -730,7 +738,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -739,7 +747,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -748,7 +756,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune0"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -757,7 +765,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 }
                                    }
                      },
@@ -780,7 +788,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -789,7 +797,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune0"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -798,7 +806,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -807,7 +815,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -816,7 +824,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune0"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -825,7 +833,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune0"
                                                 }
                                    }
                      },
@@ -848,7 +856,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -857,7 +865,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -866,7 +874,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -875,7 +883,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -884,7 +892,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune1"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -893,7 +901,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 }
                                    }
                      },
@@ -916,7 +924,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -925,7 +933,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -934,7 +942,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -943,7 +951,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -952,7 +960,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune1"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -961,7 +969,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 }
                                    }
                      },
@@ -984,7 +992,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -993,7 +1001,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1002,7 +1010,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1011,7 +1019,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1020,7 +1028,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune1"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1029,7 +1037,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 }
                                    }
                      },
@@ -1052,7 +1060,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1061,7 +1069,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune1"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1070,7 +1078,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1079,7 +1087,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1088,7 +1096,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune1"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1097,7 +1105,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune1"
                                                 }
                                    }
                      },
@@ -1120,7 +1128,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1129,7 +1137,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1138,7 +1146,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1147,7 +1155,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1156,7 +1164,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune2"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1165,7 +1173,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 }
                                    }
                      },
@@ -1188,7 +1196,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1197,7 +1205,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1206,7 +1214,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1215,7 +1223,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1224,7 +1232,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune2"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1233,7 +1241,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 }
                                    }
                      },
@@ -1256,7 +1264,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1265,7 +1273,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1274,7 +1282,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1283,7 +1291,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1292,7 +1300,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune2"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1301,7 +1309,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 }
                                    }
                      },
@@ -1324,7 +1332,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1333,7 +1341,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune2"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1342,7 +1350,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1351,7 +1359,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1360,7 +1368,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune2"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1369,7 +1377,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune2"
                                                 }
                                    }
                      },
@@ -1392,7 +1400,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1401,7 +1409,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1410,7 +1418,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1419,7 +1427,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1428,7 +1436,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune3"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1437,7 +1445,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 }
                                    }
                      },
@@ -1460,7 +1468,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1469,7 +1477,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1478,7 +1486,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1487,7 +1495,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1496,7 +1504,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune3"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1505,7 +1513,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 }
                                    }
                      },
@@ -1528,7 +1536,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1537,7 +1545,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1546,7 +1554,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1555,7 +1563,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1564,7 +1572,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune3"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1573,7 +1581,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 }
                                    }
                      },
@@ -1596,7 +1604,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1605,7 +1613,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune3"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1614,7 +1622,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1623,7 +1631,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1632,7 +1640,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune3"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1641,7 +1649,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune3"
                                                 }
                                    }
                      },
@@ -1664,7 +1672,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1673,7 +1681,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1682,7 +1690,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1691,7 +1699,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1700,7 +1708,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune4"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1709,7 +1717,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 }
                                    }
                      },
@@ -1732,7 +1740,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1741,7 +1749,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1750,7 +1758,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1759,7 +1767,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1768,7 +1776,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune4"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1777,7 +1785,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 }
                                    }
                      },
@@ -1800,7 +1808,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1809,7 +1817,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1818,7 +1826,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1827,7 +1835,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1836,7 +1844,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune4"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1845,7 +1853,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 }
                                    }
                      },
@@ -1868,7 +1876,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "south":  {
                                                      "uv":  [
@@ -1877,7 +1885,7 @@
                                                                 16,
                                                                 16
                                                             ],
-                                                     "texture":  "#rune"
+                                                     "texture":  "#rune4"
                                                  },
                                        "east":  {
                                                     "uv":  [
@@ -1886,7 +1894,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "west":  {
                                                     "uv":  [
@@ -1895,7 +1903,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 },
                                        "up":  {
                                                   "uv":  [
@@ -1904,7 +1912,7 @@
                                                              16,
                                                              16
                                                          ],
-                                                  "texture":  "#rune"
+                                                  "texture":  "#rune4"
                                               },
                                        "down":  {
                                                     "uv":  [
@@ -1913,7 +1921,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#rune"
+                                                    "texture":  "#rune4"
                                                 }
                                    }
                      },

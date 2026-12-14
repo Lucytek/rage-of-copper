@@ -3,6 +3,7 @@
     "textures":  {
                      "particle":  "rame_elettrico:block/tesla_base_side",
                      "side":  "rame_elettrico:block/tesla_base_side",
+                     "bottom":  "rame_elettrico:block/tesla_base_bottom",
                      "top":  "rame_elettrico:block/tesla_base_top",
                      "top_lit":  "rame_elettrico:block/tesla_base_top_lit",
                      "pin":  "rame_elettrico:block/tesla_pin",
@@ -76,7 +77,7 @@
                                                                16,
                                                                16
                                                            ],
-                                                    "texture":  "#side"
+                                                    "texture":  "#bottom"
                                                 }
                                    }
                      },

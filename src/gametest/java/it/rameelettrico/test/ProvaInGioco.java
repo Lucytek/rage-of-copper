@@ -31,6 +31,14 @@ public class ProvaInGioco implements FabricClientGameTest {
 			s.runCommand("tp @a 0.5 -60 0.5 0 29");
 			s.runCommand("setblock 0 -60 2 rame_elettrico:oxidized_altar");
 			s.runCommand("setblock 2 -60 2 rame_elettrico:tesla_coil");
+			String solo = System.getenv("RAME_SOLO");
+			if (solo != null && !solo.isEmpty()) {
+				// prova mirata: solo le parti indicate (es. RAME_SOLO=martello,acqua)
+				if (solo.contains("trial")) trial(ctx, s);
+				if (solo.contains("martello")) martello(ctx, s);
+				if (solo.contains("acqua")) acqua(ctx, s);
+				return;
+			}
 			// barra: una piena (non deve vedersi), una a metà, una quasi vuota
 			s.runCommand("item replace entity @a hotbar.0 with rame_elettrico:infused_iron_sword");
 			s.runCommand("item replace entity @a hotbar.1 with rame_elettrico:infused_golden_axe[rame_elettrico:charge=400f,custom_model_data={floats:[0.51f]}]");
@@ -45,8 +53,23 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.options.hideGui = true);
 
 			// menu creativo della mod
-			ctx.runOnClient(mc -> mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true)));
-			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> {
+				try {
+					var f = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+					f.setAccessible(true);
+					f.set(null, it.rameelettrico.block.ModBlocks.TAB);
+				} catch (Exception e) { System.out.println("[PROVA] scheda campo: " + e); }
+				mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
+			});
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> {
+				try {
+					var m = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
+					m.setAccessible(true);
+					m.invoke(mc.screen, it.rameelettrico.block.ModBlocks.TAB);
+				} catch (Exception e) { System.out.println("[PROVA] scheda: " + e); }
+			});
+			ctx.waitTicks(5);
 			shot(ctx, "04_menu_creativo");
 			ctx.setScreen(() -> null);
 
@@ -103,6 +126,17 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(8);
 			ctx.runOnClient(mc -> System.out.println("[PROVA] slot 0 dopo ritiro: " + mc.player.getInventory().getItem(0)));
 
+			// parte alta invisibile sopra bobina e altare
+			s.runOnServer(srv -> {
+				var lvl = srv.overworld();
+				for (int x = -4; x <= 5; x++) for (int z = -4; z <= 5; z++) {
+					var bp = new net.minecraft.core.BlockPos(x, -60, z);
+					var st = lvl.getBlockState(bp);
+					if (st.is(it.rameelettrico.block.ModBlocks.ALTAR) || st.is(it.rameelettrico.block.ModBlocks.TESLA_COIL))
+						System.out.println("[PROVA] sopra " + st.getBlock() + ": " + lvl.getBlockState(bp.above()).getBlock());
+				}
+			});
+
 			// colpo caricato della spada su un mob fermo
 			s.runCommand("summon husk 0.5 -60 -2.5 {NoAI:1b,Health:200f,Attributes:[{id:\"max_health\",base:200}]}");
 			s.runCommand("tp @a 0.5 -60 0.5 180 15");
@@ -158,12 +192,12 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(3));
 			ctx.waitTicks(20);
 			ctx.getInput().holdKeyFor(o -> o.keyUse, 36);
-			ctx.waitTicks(3);
-			s.runCommand("tp @a 10.5 -58 4.5 180 25");
-			ctx.waitTicks(4);
-			shot(ctx, "30_lancia_campo");
-			ctx.waitTicks(14);
-			shot(ctx, "31_lancia_campo_dopo");
+			ctx.waitTicks(10);
+			shot(ctx, "30_lancia_campo_prima_persona");
+			ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			ctx.waitTicks(6);
+			shot(ctx, "31_lancia_campo_terza_persona");
+			ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 			ctx.waitTicks(40);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(0, -62, -15, 20, -55, 5), e -> true))
@@ -171,9 +205,116 @@ public class ProvaInGioco implements FabricClientGameTest {
 			});
 			s.runCommand("kill @e[type=husk]");
 
+			martello(ctx, s);
+
+
+			// ---- FACCE DI SOTTO di altare e bobina ----
+			s.runCommand("setblock 0 -52 -8 rame_elettrico:oxidized_altar");
+			s.runCommand("setblock 2 -52 -8 rame_elettrico:tesla_coil");
+			s.runCommand("tp @a 1.2 -57.5 -5.0 180 -50");
+			ctx.waitTicks(30);
+			shot(ctx, "50_facce_sotto");
+
+			// ---- PICCONE: crepe del colore dei fulmini in modalità veloce ----
+			s.runCommand("gamemode survival @a");
+			s.runCommand("item replace entity @a hotbar.2 with rame_elettrico:infused_iron_pickaxe");
+			s.runCommand("fill 40 -59 -14 40 -59 -1 minecraft:stone");
+			s.runCommand("fill 40 -58 -14 40 -58 -1 minecraft:barrier");
+			s.runCommand("setblock 40 -59 -13 minecraft:deepslate");
+			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(2));
+			for (int i = 0; i < 12; i++) {
+				s.runCommand("tp @a 40.5 -60 " + (0.5 - i) + " 180 20");
+				ctx.waitTicks(4);
+				ctx.getInput().holdKeyFor(o -> o.keyAttack, 18);
+				ctx.waitTicks(2);
+			}
+			s.runCommand("tp @a 40.5 -60 -11.5 180 20");
+			ctx.waitTicks(4);
+			s.runCommand("setblock 40 -59 -13 minecraft:obsidian");
+			ctx.getInput().holdKey(o -> o.keyAttack);
+			ctx.waitTicks(40);
+			shot(ctx, "60_piccone_crepe");
+			ctx.waitTicks(60);
+			shot(ctx, "61_piccone_crepe2");
+			ctx.getInput().releaseKey(o -> o.keyAttack);
+			ctx.runOnClient(mc -> System.out.println("[PROVA] piccone boost=" + mc.player.getMainHandItem().get(it.rameelettrico.ModComponents.MINING_BOOST)));
+
+			acqua(ctx, s);
+
+
+			// ---- ARMATURA DI RAME: paga lei al posto dei lingotti, un pezzo alla volta ----
+			s.runCommand("clear @a minecraft:copper_ingot");
+			s.runCommand("item replace entity @a armor.head with minecraft:copper_helmet");
+			s.runCommand("item replace entity @a armor.feet with minecraft:copper_boots");
+			s.runOnServer(srv -> {
+				var p = srv.getPlayerList().getPlayers().get(0);
+				System.out.println("[PROVA] armatura prima: rame disponibile=" + it.rameelettrico.logic.Copper.count(p));
+				for (int i = 0; i < 4; i++) {
+					it.rameelettrico.logic.Copper.take(p, 1);
+					System.out.println("[PROVA] armatura dopo " + (i + 1) + ": elmo=" + p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getDamageValue()
+						+ "/" + p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getMaxDamage()
+						+ " stivali=" + p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).getDamageValue()
+						+ "/" + p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).getMaxDamage()
+						+ " lingotti=" + it.rameelettrico.logic.Copper.ingots(p));
+				}
+			});
+
+			trial(ctx, s);
+		}
+	}
+
+	private static void trial(ClientGameTestContext ctx, TestServerContext s) {
+		{
+			// ---- TRIAL CHAMBER: altare e bobina in una stanza (probabilità forzata al 100% per la prova) ----
+			s.runCommand("gamemode spectator @a");
+			s.runOnServer(srv -> {
+				it.rameelettrico.world.TrialChamberMachines.ALTAR_CHANCE = 1F;
+				it.rameelettrico.world.TrialChamberMachines.COIL_CHANCE = 1F;
+				it.rameelettrico.world.TrialChamberMachines.DEBUG = true;
+			});
+			s.runCommand("forceload add 220 220 380 380");
+			ctx.waitTicks(60);
+			s.runOnServer(srv -> {
+				try {
+					var lvl = srv.overworld();
+					var holder = lvl.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+						.getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.TRIAL_CHAMBERS);
+					int r = net.minecraft.server.commands.PlaceCommand.placeStructure(srv.createCommandSourceStack().withLevel(lvl), holder, new net.minecraft.core.BlockPos(300, -30, 300));
+					System.out.println("[PROVA] trial place risultato=" + r);
+				} catch (Exception e) {
+					System.out.println("[PROVA] trial place errore: " + e);
+				}
+			});
+			ctx.waitTicks(40);
+			final double[] found = new double[6];
+			s.runOnServer(srv -> {
+				var lvl = srv.overworld();
+				int n = 0;
+				for (int x = 220; x <= 380; x++) for (int z = 220; z <= 380; z++) for (int y = -63; y <= 10; y++) {
+					var st = lvl.getBlockState(new net.minecraft.core.BlockPos(x, y, z));
+					if (st.is(it.rameelettrico.block.ModBlocks.ALTAR) || st.is(it.rameelettrico.block.ModBlocks.TESLA_COIL)) {
+						System.out.println("[PROVA] trial: " + st.getBlock() + " in " + x + " " + y + " " + z + " sopra=" + lvl.getBlockState(new net.minecraft.core.BlockPos(x, y + 1, z)).getBlock());
+						if (n < 2) { found[n * 3] = x; found[n * 3 + 1] = y; found[n * 3 + 2] = z; }
+						n++;
+					}
+				}
+				System.out.println("[PROVA] trial: macchine trovate " + n);
+				it.rameelettrico.world.TrialChamberMachines.ALTAR_CHANCE = 0.35F;
+				it.rameelettrico.world.TrialChamberMachines.COIL_CHANCE = 0.35F;
+			});
+			for (int k = 0; k < 2; k++) {
+				if (found[k * 3] == 0) continue;
+				s.runCommand("tp @a " + (found[k * 3] + 3.2) + " " + (found[k * 3 + 1] + 1.2) + " " + (found[k * 3 + 2] + 3.2) + " 135 22");
+				ctx.waitTicks(40);
+				shot(ctx, "70_trial_" + k);
+			}		}
+	}
+
+	private static void martello(ClientGameTestContext ctx, TestServerContext s) {
+		{
 			// ---- MARTELLO: colpo dall'alto con i fulmini veri ----
 			s.runCommand("item replace entity @a hotbar.4 with rame_elettrico:infused_mace");
-			s.runCommand("summon husk 20.5 -60 0.5 {NoAI:1b,Health:100f,Attributes:[{id:\"max_health\",base:100}]}");
+			s.runCommand("summon husk 20.5 -60 0.5 {NoAI:1b,Health:400f,Attributes:[{id:\"max_health\",base:400}]}");
 			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(4));
 			ctx.waitTicks(10);
 			s.runCommand("tp @a 20.5 -52 2.3 180 60");
@@ -187,12 +328,19 @@ public class ProvaInGioco implements FabricClientGameTest {
 				}
 			}
 			System.out.println("[PROVA] martello colpito=" + colpito);
-			s.runCommand("tp @a 20.5 -60 6.5 180 5");
-			ctx.waitTicks(2);
-			shot(ctx, "40_martello_fulmine");
-			ctx.waitTicks(5);
-			shot(ctx, "41_martello_fulmine2");
-			ctx.waitTicks(30);
+			ctx.waitTicks(1);
+			shot(ctx, "42_cinematica_inizio");
+			ctx.waitTicks(4);
+			shot(ctx, "43_cinematica_alza");
+			ctx.waitTicks(6);
+			shot(ctx, "44_cinematica_fulmine1");
+			ctx.waitTicks(8);
+			shot(ctx, "45_cinematica_fulmine3");
+			ctx.waitTicks(10);
+			shot(ctx, "46_cinematica_fine");
+			ctx.waitTicks(14);
+			shot(ctx, "47_cinematica_dopo");
+			ctx.waitTicks(20);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(15, -62, -5, 25, -55, 5), e -> true))
 					System.out.println("[PROVA] martello husk vita=" + e.getHealth() + " fuoco=" + e.isOnFire());
@@ -211,6 +359,43 @@ public class ProvaInGioco implements FabricClientGameTest {
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(25, -62, -5, 36, -55, 6), e -> true))
 					System.out.println("[PROVA] martello da poco colpito=" + true + " vita=" + e.getHealth() + " (fulmini se < 10)");
-			});		}
+			});
+			s.runCommand("kill @e[type=husk]");
+			s.runCommand("gamemode creative @a");
+		}
+	}
+
+	private static void acqua(ClientGameTestContext ctx, TestServerContext s) {
+		{
+			// ---- ACQUA: la scossa si propaga per 7 blocchi ----
+			s.runCommand("gamemode survival @a");
+			s.runCommand("effect clear @a");
+			s.runCommand("fill 52 -61 -8 68 -60 8 minecraft:water");
+			s.runCommand("item replace entity @a hotbar.0 with rame_elettrico:infused_iron_sword");
+			s.runCommand("item replace entity @a hotbar.7 with minecraft:copper_ingot 64");
+			s.runCommand("summon husk 60.5 -61 -1.5 {NoAI:1b,Tags:[\"acqua\"]}");
+			s.runCommand("summon husk 64.5 -61 2.5 {NoAI:1b,Tags:[\"acqua\"]}");
+			s.runCommand("summon husk 55.5 -61 4.5 {NoAI:1b,Tags:[\"acqua\"]}");
+			s.runCommand("summon husk 60.5 -60 14.5 {NoAI:1b,Tags:[\"fuori\"]}");
+			s.runCommand("tp @a 60.5 -61 0.5 180 10");
+			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+			ctx.waitTicks(30);
+			s.runOnServer(srv -> System.out.println("[PROVA] acqua prima: giocatore=" + srv.getPlayerList().getPlayers().get(0).getHealth()));
+			hit(ctx, "acqua");
+			ctx.getInput().pressKey(o -> o.keyAttack);
+			ctx.waitTicks(3);
+			shot(ctx, "65_acqua_scossa");
+			ctx.waitTicks(5);
+			shot(ctx, "66_acqua_scossa2");
+			ctx.waitTicks(5);
+			shot(ctx, "67_acqua_scossa3");
+			ctx.waitTicks(20);
+			s.runOnServer(srv -> {
+				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(45, -63, -15, 75, -55, 20), e -> true))
+					System.out.println("[PROVA] acqua " + e.getTags() + " vita=" + e.getHealth());
+				System.out.println("[PROVA] acqua dopo: giocatore=" + srv.getPlayerList().getPlayers().get(0).getHealth());
+			});
+			s.runCommand("kill @e[type=husk]");
+		}
 	}
 }

@@ -45,7 +45,7 @@ public final class BoltRenderer {
 		ACTIVE.add(f);
 		// fulmini grossi vicini: lampo bianco su tutto lo schermo
 		Minecraft mc = Minecraft.getInstance();
-		if (p.kind() == FxPayload.LINE && p.width() >= 0.3F && mc.player != null) {
+		if (p.kind() == FxPayload.LINE && p.width() >= 0.3F && mc.player != null && !CinematicCamera.active()) {
 			double d = mc.player.position().distanceTo(new Vec3(p.pts()[3], p.pts()[4], p.pts()[5]));
 			if (d < 40) ShockOverlay.flash((float) (1 - d / 40));
 		}

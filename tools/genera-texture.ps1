@@ -1,5 +1,5 @@
 # Genera le texture di carica delle armi infuse a partire dalle skin disegnate dall'utente.
-# Le skin restano identiche: cambiano solo i pixel della vena (verde acqua) e, con l'aura o a zero, il bordo esterno.
+# Le skin restano identiche: cambiano solo i pixel della vena (verde acqua). Nessun contorno aggiunto attorno all'arma.
 # Uso: powershell -File genera-texture.ps1 -Skins "C:\...\skins Rame" -Out "...\textures\item"
 param([string]$Skins, [string]$Out)
 Add-Type -AssemblyName System.Drawing
@@ -43,6 +43,13 @@ foreach($id in $map.Keys){
     if($op[$i] -and $VEINCOLS -contains $hex){ $isV[$i]=$true; $veins+=,@($x,$y) }
   } }
   $src.Dispose()
+  # niente contorno nero: i pixel quasi neri sul bordo esterno dell'arma diventano trasparenti
+  $drop=@()
+  for($y=0;$y -lt 16;$y++){ for($x=0;$x -lt 16;$x++){ $i=$y*16+$x; if(-not $op[$i] -or $isV[$i]){continue}
+    $c=$base[$i]; if(($c.R+$c.G+$c.B) -ge 110){continue}
+    $edge=$false; foreach($d in @(@(1,0),@(-1,0),@(0,1),@(0,-1))){ $xx=$x+$d[0]; $yy=$y+$d[1]; if($xx -lt 0 -or $xx -ge 16 -or $yy -lt 0 -or $yy -ge 16 -or -not $op[$yy*16+$xx]){$edge=$true} }
+    if($edge){ $drop+=$i } } }
+  foreach($i in $drop){ $op[$i]=$false; $base[$i]=[System.Drawing.Color]::FromArgb(0,0,0,0) }
   # ordine della vena: dall'impugnatura (basso a sinistra) alla punta (alto a destra)
   $veins = $veins | Sort-Object @{e={$_[0]-$_[1]}}, @{e={-$_[1]}}
   $rank=@{}; for($r=0;$r -lt $veins.Count;$r++){ $rank["$($veins[$r][0]),$($veins[$r][1])"]=$r }
@@ -53,9 +60,8 @@ foreach($id in $map.Keys){
     $nb=$false; foreach($d in @(@(1,0),@(-1,0),@(0,1),@(0,-1))){ $xx=$x+$d[0]; $yy=$y+$d[1]; if($xx -ge 0 -and $xx -lt 16 -and $yy -ge 0 -and $yy -lt 16 -and $op[$yy*16+$xx]){$nb=$true} }
     if($nb){ $ring+=$i } } }
 
-  # scarica: bordo di rame, vena nera
+  # scarica: vena spenta
   $fr=New-Object 'System.Drawing.Color[]' 256; [Array]::Copy($base,$fr,256)
-  foreach($i in $ring){ $fr[$i]=C 'b5602e' }
   for($i=0;$i -lt 256;$i++){ if($isV[$i]){ $fr[$i]=C '06070a' } }
   Save-Anim @(,$fr) "${id}_empty" 1
 
@@ -70,11 +76,8 @@ foreach($id in $map.Keys){
     Save-Anim @(,$fr) "${id}_charge$s" 1
   }
 
-  # aura (sopra il 75%): bordo azzurro che pulsa, vena bianca e scintille
-  # immagine fissa: bordo azzurro acceso, vena bianca e azzurra
+  # carica piena (sopra il 75%): vena bianca e azzurra
   $fr=New-Object 'System.Drawing.Color[]' 256; [Array]::Copy($base,$fr,256)
-  $rc=Mix '0b3a48' '2fd8ff' 0.75
-  foreach($i in $ring){ $fr[$i]=$rc }
   foreach($v in $veins){ $x=$v[0]; $y=$v[1]; $i=$y*16+$x
     if((Hsh $x $y 1) % 3 -eq 0){ $fr[$i]=C 'ffffff' } else { $fr[$i]=Mix '3fe6ff' 'ffffff' 0.35 } }
   Save-Anim @(,$fr) "${id}_full" 1

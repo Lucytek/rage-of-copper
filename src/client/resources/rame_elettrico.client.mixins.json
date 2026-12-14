@@ -3,7 +3,15 @@
 	"package": "it.rameelettrico.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"GuiGraphicsMixin"
+		"GuiGraphicsMixin",
+		"MultiPlayerGameModeAccessor",
+		"CameraMixin",
+		"PlayerModelMixin",
+		"KeyboardInputMixin",
+		"ClientInputAccessor",
+		"MouseHandlerMixin",
+		"GameRendererMixin",
+		"AvatarRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

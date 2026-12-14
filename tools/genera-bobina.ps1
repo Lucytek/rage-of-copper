@@ -26,6 +26,8 @@ function TopPx($x,$y,[bool]$lit){
     elseif([Math]::Abs($d-7) -lt 0.6){ C 'a85a2e' } else { C '7a4122' }
   } else { C $DK[(Hsh $x $y 2) % 3] }
 }
+# sotto: metallo scuro pulito, senza la riga di rame del lato
+Tex 'tesla_base_bottom' { param($x,$y) C $DK[(Hsh $x $y 5) % 3] }
 Tex 'tesla_base_top' { param($x,$y) TopPx $x $y $false }
 Tex 'tesla_base_top_lit' { param($x,$y) TopPx $x $y $true }
 # perno di rame
@@ -34,7 +36,8 @@ Tex 'tesla_pin' { param($x,$y) $c = if($x % 4 -eq 0){ $CU[1] } elseif($x % 4 -eq
 Tex 'tesla_ring' { param($x,$y) if((Hsh $x $y 4) % 5 -eq 0){ C 'd8955f' } else { C 'f0b07f' } }
 Tex 'tesla_ring_lit' { param($x,$y) if((Hsh $x $y 5) % 6 -eq 0){ C 'ffffff' } else { C '7ff6ff' } }
 # disco in cima: rame con il foro scuro al centro
-Tex 'tesla_cap_top' { param($x,$y) $d=[Math]::Sqrt([Math]::Pow($x-7.5,2)+[Math]::Pow($y-7.5,2)); if($d -lt 2.6){ C '3b1a0a' } elseif($d -lt 3.6){ C 'a85a2e' } else { C 'e8975f' } }
+# cappello: rame pieno con un riflesso chiaro, senza buco scuro al centro
+Tex 'tesla_cap_top' { param($x,$y) if($x -eq 0 -or $y -eq 0 -or $x -eq 15 -or $y -eq 15){ C 'c56f3d' } elseif(($x -lt 7 -and $y -lt 7) -and (($x+$y) % 5 -eq 0)){ C 'ffc08a' } else { C 'e8975f' } }
 Tex 'tesla_cap_side' { param($x,$y) if($y -lt 8){ C 'e8975f' } else { C 'b5602e' } }
 
 function Box($from, $to, [hashtable]$t, [int]$light){
@@ -53,7 +56,7 @@ function Box($from, $to, [hashtable]$t, [int]$light){
 for($n=0;$n -le 9;$n++){
   $els = @()
   $top = if($n -gt 0){ '#top_lit' } else { '#top' }
-  $els += Box @(0,0,0) @(16,4,16) @{ side='#side'; up=$top; down='#side' } ($(if($n -gt 0){ 6 } else { 0 }))
+  $els += Box @(0,0,0) @(16,4,16) @{ side='#side'; up=$top; down='#bottom' } ($(if($n -gt 0){ 6 } else { 0 }))
   foreach($cx in 1.5,14.5){
     $els += Box @(($cx-1),4,7) @(($cx+1),24,9) @{ side='#pin'; up='#pin'; down='#pin' } 0
     for($i=0;$i -lt 9;$i++){
@@ -67,7 +70,7 @@ for($n=0;$n -le 9;$n++){
   $m = [ordered]@{
     parent = 'minecraft:block/block'
     textures = [ordered]@{
-      particle = 'rame_elettrico:block/tesla_base_side'; side = 'rame_elettrico:block/tesla_base_side'
+      particle = 'rame_elettrico:block/tesla_base_side'; side = 'rame_elettrico:block/tesla_base_side'; bottom = 'rame_elettrico:block/tesla_base_bottom'
       top = 'rame_elettrico:block/tesla_base_top'; top_lit = 'rame_elettrico:block/tesla_base_top_lit'
       pin = 'rame_elettrico:block/tesla_pin'; ring = 'rame_elettrico:block/tesla_ring'; ring_lit = 'rame_elettrico:block/tesla_ring_lit'
       cap_top = 'rame_elettrico:block/tesla_cap_top'; cap_side = 'rame_elettrico:block/tesla_cap_side'
@@ -78,6 +81,6 @@ for($n=0;$n -le 9;$n++){
 }
 $v = [ordered]@{}; for($n=0;$n -le 9;$n++){ $v["rings=$n"] = @{ model = "rame_elettrico:block/tesla_coil_r$n" } }
 [IO.File]::WriteAllText((Join-Path $Res 'assets\rame_elettrico\blockstates\tesla_coil.json'), (@{ variants = $v } | ConvertTo-Json -Depth 5), $enc)
-[IO.File]::WriteAllText((Join-Path $Res 'assets\rame_elettrico\items\tesla_coil.json'), '{ "model": { "type": "minecraft:model", "model": "rame_elettrico:block/tesla_coil_r0" } }', $enc)
+[IO.File]::WriteAllText((Join-Path $Res 'assets\rame_elettrico\items\tesla_coil.json'), '{ "model": { "type": "minecraft:model", "model": "rame_elettrico:item/tesla_coil" } }', $enc)
 Remove-Item (Join-Path $mod 'tesla_coil.json'), (Join-Path $mod 'tesla_coil_lit.json') -ErrorAction SilentlyContinue
 'ok'

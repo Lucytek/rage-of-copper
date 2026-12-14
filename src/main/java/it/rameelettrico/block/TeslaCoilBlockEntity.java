@@ -165,6 +165,7 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, TeslaCoilBlockEntity be) {
+		if (level.getGameTime() % 20 == 0) MachineTopBlock.ensure(level, pos);
 		if (!(level instanceof ServerLevel sl)) return;
 		be.tickDisplay(sl);
 		if (be.t <= 0) {
@@ -190,33 +191,153 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 		d.addTag(TAG_BLOCK);
 		d.setItemTransform(ItemDisplayContext.FIXED);
 		d.setPosRotInterpolationDuration(2);
-		d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.4F, 0.4F, 0.4F), new Quaternionf()));
+		d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE), new Quaternionf()));
 		d.setItemStack(fuel.isEmpty() ? new ItemStack(Items.OXIDIZED_COPPER) : fuel.copy());
 		sl.addFreshEntity(d);
 		block = d;
 	}
 
+	/** Pezzo del blocco: 27 frammenti che insieme formano il blocco, più schegge piccole che volano all'arma. */
+	private static final class Frag {
+		Display.ItemDisplay e;
+		Vec3 home;
+		Vec3 from;
+		int start = -1;
+		int life;
+		float size;
+		float spin;
+		Frag(Display.ItemDisplay e, Vec3 home, float size, float spin) { this.e = e; this.home = home; this.size = size; this.spin = spin; }
+	}
+
+	private static final int GRID = 3;
+	private static final float BLOCK_SIZE = 0.4F;
+	private final List<Frag> frags = new java.util.ArrayList<>();
+	private final List<Frag> chips = new java.util.ArrayList<>();
+	private int detached;
+
+	private Display.ItemDisplay piece(ServerLevel sl, Vec3 at, float size) {
+		Display.ItemDisplay d = EntityType.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
+		if (d == null) return null;
+		d.snapTo(at.x, at.y, at.z);
+		d.addTag(TAG_BLOCK);
+		d.setItemTransform(ItemDisplayContext.FIXED);
+		d.setPosRotInterpolationDuration(1);
+		d.setTransformationInterpolationDuration(1);
+		d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(size, size, size), new Quaternionf()));
+		d.setItemStack(fuel.isEmpty() ? new ItemStack(Items.OXIDIZED_COPPER) : fuel.copy());
+		sl.addFreshEntity(d);
+		return d;
+	}
+
+	/** Il blocco intero, appena caduto, diventa 27 frammenti allineati che sembrano ancora un blocco solo. */
+	private void shatter(ServerLevel sl) {
+		if (block != null) block.discard();
+		block = null;
+		frags.clear();
+		RandomSource r = sl.getRandom();
+		float s = BLOCK_SIZE / GRID;
+		Vec3 base = platform();
+		List<Frag> order = new java.util.ArrayList<>();
+		for (int y = GRID - 1; y >= 0; y--) {
+			List<Frag> layer = new java.util.ArrayList<>();
+			for (int x = 0; x < GRID; x++) for (int z = 0; z < GRID; z++) {
+				Vec3 home = base.add((x - (GRID - 1) / 2.0) * s, s * 0.5 + y * s, (z - (GRID - 1) / 2.0) * s);
+				Display.ItemDisplay d = piece(sl, home, s);
+				if (d != null) layer.add(new Frag(d, home, s, (r.nextFloat() - 0.5F) * 0.8F));
+			}
+			java.util.Collections.shuffle(layer, new java.util.Random(r.nextLong()));
+			order.addAll(layer);
+		}
+		frags.addAll(order);
+		detached = 0;
+	}
+
+	private static Vec3 arc(Vec3 a, Vec3 b, double u, double lift) {
+		Vec3 mid = a.add(b).scale(0.5).add(0, lift, 0);
+		double v = 1 - u;
+		return a.scale(v * v).add(mid.scale(2 * v * u)).add(b.scale(u * u));
+	}
+
+	/** Muove un pezzo in volo verso l'arma: si rimpicciolisce, gira e all'arrivo sparisce in un lampo. */
+	private boolean fly(ServerLevel sl, Frag f, int t, Vec3 w, double lift) {
+		double u = Math.min(1, (t - f.start) / (double) f.life);
+		double e = u * u * (3 - 2 * u);
+		Vec3 p = arc(f.from, w, e, lift);
+		f.e.setPos(p.x, p.y, p.z);
+		float sc = (float) (f.size * (1 - 0.85 * u));
+		Quaternionf rot = new Quaternionf().rotateXYZ(f.spin * (t - f.start), f.spin * 1.7F * (t - f.start), 0);
+		f.e.setTransformationInterpolationDelay(0);
+		f.e.setTransformation(new Transformation(new Vector3f(), rot, new Vector3f(sc, sc, sc), new Quaternionf()));
+		if (u >= 1) {
+			f.e.discard();
+			return true;
+		}
+		return false;
+	}
+
 	private void tickBlock(ServerLevel sl, int t, float shrink) {
-		if (block == null || block.isRemoved()) return;
-		float k = Math.min(1, t / (float) DROP);
-		double y = 2.5 * (1 - k * k);
-		float sc = 0.4F * (1 - shrink);
-		block.setPos(platform().x, platform().y + 0.4 * sc + y, platform().z);
-		block.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(sc, sc, sc), new Quaternionf()));
+		if (t < DROP) {
+			if (block == null || block.isRemoved()) return;
+			float k = Math.min(1, t / (float) DROP);
+			double y = 2.5 * (1 - k * k);
+			block.setPos(platform().x, platform().y + 0.4 * BLOCK_SIZE + y, platform().z);
+			return;
+		}
 		if (t == DROP) {
 			// tonfo sul piano
 			Effects.sound(sl, platform(), ModSounds.ZAP, 0.8F, 0.7F);
 			Effects.flash(sl, platform().add(0, 0.1, 0), 0.8F, burn ? Effects.RGB_FIRE : 0x4FE0C0, 5);
 			Effects.wave(sl, platform(), 1.2F, burn ? Effects.RGB_FIRE : Effects.RGB_CYAN, 8);
 		}
+		if (frags.isEmpty() && detached == 0) shatter(sl);
+		RandomSource r = sl.getRandom();
+		Vec3 w = weaponPos();
+		int col = burn ? Effects.RGB_FIRE : fuelColor();
+		// i frammenti si staccano dall'alto man mano che il blocco si consuma
+		int want = Math.min(frags.size(), Math.round(shrink * frags.size()));
+		for (int i = detached; i < want; i++) {
+			Frag f = frags.get(i);
+			f.start = t;
+			f.from = f.home;
+			f.life = 10 + r.nextInt(6);
+			Effects.flash(sl, f.home, 0.18F, col, 3);
+		}
+		detached = Math.max(detached, want);
+		for (Frag f : frags) {
+			if (f.start < 0 || f.e.isRemoved()) continue;
+			if (fly(sl, f, t, w, 0.35 + (f.spin + 0.4) * 0.3)) Effects.flash(sl, w, 0.3F, col, 3);
+		}
+		// schegge: piccoli pezzi che si staccano di continuo dai frammenti rimasti
+		Frag src = null;
+		for (int i = frags.size() - 1; i >= detached; i--) if (!frags.get(i).e.isRemoved()) { src = frags.get(i); break; }
+		if (src != null) {
+			for (int n = 0; n < 2; n++) {
+				int i = detached + r.nextInt(Math.max(1, frags.size() - detached));
+				Frag from = frags.get(Math.min(i, frags.size() - 1));
+				Vec3 at = from.home.add((r.nextDouble() - 0.5) * from.size, (r.nextDouble() - 0.2) * from.size, (r.nextDouble() - 0.5) * from.size);
+				float sz = 0.025F + r.nextFloat() * 0.025F;
+				Display.ItemDisplay d = piece(sl, at, sz);
+				if (d == null) continue;
+				Frag c = new Frag(d, at, sz, (r.nextFloat() - 0.5F) * 1.4F);
+				c.start = t;
+				c.from = at;
+				c.life = 7 + r.nextInt(5);
+				chips.add(c);
+			}
+		}
+		chips.removeIf(c -> c.e.isRemoved() || fly(sl, c, t, w, 0.2 + r.nextDouble() * 0.15));
 	}
 
 	private void removeBlock(ServerLevel sl) {
 		if (block != null) block.discard();
 		block = null;
+		for (Frag f : frags) f.e.discard();
+		for (Frag f : chips) f.e.discard();
+		frags.clear();
+		chips.clear();
+		detached = 0;
 		for (Display.ItemDisplay d : sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(worldPosition).inflate(1, 4, 1), e -> e.getTags().contains(TAG_BLOCK))) d.discard();
 	}
-
 	private int fuelColor() {
 		if (fuel.is(Items.EXPOSED_COPPER) || fuel.is(Items.WAXED_EXPOSED_COPPER)) return 0xC98B6B;
 		if (fuel.is(Items.WEATHERED_COPPER) || fuel.is(Items.WAXED_WEATHERED_COPPER)) return 0x6FC893;
@@ -229,7 +350,7 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 		RandomSource r = sl.getRandom();
 		float q = progress();
 		Vec3 w = weaponPos();
-		tickBlock(sl, t, t < DROP ? 0 : Math.min(1, q * 1.05F));
+		tickBlock(sl, t, t < DROP ? 0 : Math.min(1, q * 1.08F));
 		if (t < DROP) return;
 
 		if (t <= BURST) {
@@ -300,7 +421,7 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 	private void tickBurn(ServerLevel sl, int t) {
 		RandomSource r = sl.getRandom();
 		float k = t < DROP ? 0 : (t - DROP) / (float) (BURN_DURATION - DROP);
-		tickBlock(sl, t, t < DROP ? 0 : k * 0.9F);
+		tickBlock(sl, t, t < DROP ? 0 : Math.min(1, k * 1.1F));
 		if (t < DROP) return;
 		if (t == DROP) Effects.sound(sl, platform(), ModSounds.BURN, 1.0F, 1.0F);
 		Vec3 c = platform().add(0, 0.15, 0);

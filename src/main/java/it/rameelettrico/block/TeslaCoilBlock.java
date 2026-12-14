@@ -3,6 +3,12 @@ package it.rameelettrico.block;
 import com.mojang.serialization.MapCodec;
 import it.rameelettrico.item.Infused;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -49,6 +55,29 @@ public class TeslaCoilBlock extends BaseEntityBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(RINGS);
+	}
+
+
+	/** Serve spazio libero sopra: perni e aste escono dal blocco. */
+	@Override
+	public @Nullable BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		BlockPos pos = ctx.getClickedPos();
+		Level level = ctx.getLevel();
+		if (pos.getY() >= level.getMaxY() || !level.getBlockState(pos.above()).canBeReplaced(ctx)) return null;
+		return super.getStateForPlacement(ctx);
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+		super.setPlacedBy(level, pos, state, placer, stack);
+		if (!level.isClientSide()) MachineTopBlock.ensure(level, pos);
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction dir,
+		BlockPos neighborPos, BlockState neighbor, RandomSource random) {
+		// se qualcosa toglie la parte alta (esplosione), al prossimo giro la macchina la rimette
+		return state;
 	}
 
 	@Override

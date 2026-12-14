@@ -147,6 +147,23 @@ public final class Effects {
 		sound(level, at, ModSounds.ZAP_HEAVY, 1.2F, 0.8F);
 	}
 
+	/**
+	 * Fulmine del martello: sottile e nitido, con un lampo piccolo a terra e l'onda solo sul terreno.
+	 * Niente bagliori grandi attorno al mob: il giocatore lì accanto resta ben visibile, non coperto dalla luce.
+	 */
+	public static void maceStrike(ServerLevel level, Vec3 at) {
+		RandomSource r = level.getRandom();
+		Vec3 from = at.add((r.nextDouble() - 0.5) * 3, 26, (r.nextDouble() - 0.5) * 3);
+		bolt(level, from, at, 0.16F, RGB_DEEP, 10, 1F, 4, 2);
+		Sched.later(2, () -> bolt(level, from.add(1.2, 0, -0.8), at, 0.08F, RGB_CYAN, 7, 1F, 2, 1));
+		Sched.later(2, () -> {
+			flash(level, at.add(0, 0.1, 0), 0.9F, RGB_CYAN, 6);
+			wave(level, at, 4.5F, RGB_CYAN, 12);
+			sparks(level, at.add(0, 0.2, 0), 14, 0.5);
+		});
+		sound(level, at, ModSounds.ZAP_HEAVY, 1.2F, 0.8F);
+	}
+
 	/** Mezzaluna di fulmini davanti a chi attacca (spada caricata): taglia l'aria da un lato all'altro. */
 	public static void crescent(ServerLevel level, Entity attacker, double radius) {
 		Vec3 c = chest(attacker);

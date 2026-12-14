@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  * Piccone infuso:
  * <ul>
  * <li>pietra e minerali (anche del Nether) alzano la velocità fino a +50% dopo 10 blocchi;</li>
- * <li>3 secondi senza minare azzerano il boost;</li>
+ * <li>8 secondi senza minare azzerano il boost;</li>
  * <li>ogni 5 blocchi costa 1 carica (1,7 l'oro) e 1 lingotto;</li>
  * <li>sui minerali 1 su 3 di triplicare il drop, non si somma a Fortuna;</li>
  * <li>al boost massimo entra in modalità veloce: musichetta, fulmini sul blocco, scintille nelle crepe (lato client).</li>
@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Mining {
 	public static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, RameElettrico.id("ores"));
 	private static final int STREAK_MAX = 10;
-	private static final int IDLE_TICKS = 60;
+	private static final int IDLE_TICKS = 160;
 
 	private static final class Data {
 		int streak;
@@ -132,7 +132,7 @@ public final class Mining {
 		}
 	}
 
-	/** Chiamato ogni tick dal piccone nell'inventario: azzera il boost dopo 3 secondi senza minare. */
+	/** Chiamato ogni tick dal piccone nell'inventario: azzera il boost dopo 8 secondi senza minare. */
 	public static void tickPickaxe(ItemStack stack, ServerLevel level, Entity entity) {
 		if (!(entity instanceof Player player) || !(stack.getItem() instanceof Infused)) return;
 		Data d = DATA.get(player.getUUID());
@@ -141,7 +141,7 @@ public final class Mining {
 			return;
 		}
 		if (d.streak > 0 && level.getGameTime() - d.last > IDLE_TICKS) {
-			stop(level, player, stack, d, d.fast ? "Modalità veloce finita: 3 secondi senza minare." : null);
+			stop(level, player, stack, d, d.fast ? "Modalità veloce finita: 8 secondi senza minare." : null);
 		} else if (d.streak == 0 && stack.getOrDefault(ModComponents.MINING_BOOST, 0F) > 0) {
 			stack.set(ModComponents.MINING_BOOST, 0F);
 		}

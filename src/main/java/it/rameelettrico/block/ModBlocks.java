@@ -20,16 +20,22 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 
 /** Altare ossidato (infusione) e bobina di Tesla (ricarica), più la scheda della modalità creativa. */
 public final class ModBlocks {
 	public static final Block ALTAR = reg("oxidized_altar", AltarBlock::new,
-		BlockBehaviour.Properties.ofFullCopy(Blocks.OXIDIZED_COPPER).strength(3.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion()
+		BlockBehaviour.Properties.ofFullCopy(Blocks.OXIDIZED_COPPER).strength(3.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.BLOCK)
 			.lightLevel(s -> s.getValue(AltarBlock.RUNES) > 0 ? 6 + s.getValue(AltarBlock.RUNES) : 0));
 	public static final Block TESLA_COIL = reg("tesla_coil", TeslaCoilBlock::new,
-		BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).strength(3.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion()
+		BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).strength(3.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.BLOCK)
 			.lightLevel(s -> s.getValue(TeslaCoilBlock.RINGS) > 0 ? 4 + s.getValue(TeslaCoilBlock.RINGS) : 3));
+
+	/** Parte alta invisibile delle due macchine: non ha oggetto, nessun blocco può occupare quello spazio. */
+	public static final Block MACHINE_TOP = regNoItem("machine_top", MachineTopBlock::new,
+		BlockBehaviour.Properties.of().strength(3.0F, 6.0F).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER));
 
 	public static final BlockEntityType<AltarBlockEntity> ALTAR_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 		RameElettrico.id("oxidized_altar"), FabricBlockEntityTypeBuilder.create(AltarBlockEntity::new, ALTAR).build());
@@ -47,15 +53,17 @@ public final class ModBlocks {
 				out.accept(ALTAR);
 				out.accept(TESLA_COIL);
 				for (Item i : ModItems.ALL) out.accept(i);
-				// armi normali e materiali, per provare subito altare e bobina
-				for (Item i : new Item[] {Items.IRON_SWORD, Items.GOLDEN_SWORD, Items.IRON_AXE, Items.GOLDEN_AXE, Items.IRON_PICKAXE, Items.GOLDEN_PICKAXE,
-					Items.IRON_SPEAR, Items.GOLDEN_SPEAR, Items.MACE, Items.COPPER_INGOT, Items.COPPER_BLOCK, Items.EXPOSED_COPPER, Items.WEATHERED_COPPER, Items.OXIDIZED_COPPER}) out.accept(i);
 			})
 			.build());
 
 	private ModBlocks() {}
 
 	public static void init() {}
+
+	private static Block regNoItem(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, RameElettrico.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(props.setId(key)));
+	}
 
 	private static Block reg(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, RameElettrico.id(name));

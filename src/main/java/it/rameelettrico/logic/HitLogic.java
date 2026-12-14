@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -172,6 +173,8 @@ public final class HitLogic {
 
 		Copper.take(player, cost(inf.kind(), mode));
 		Charge.drainHits(stack, mode == Mode.SMASH ? 10 / inf.drainPerHit() : 1);
+		// in acqua la scossa si propaga a tutti i mob vicini (e a te)
+		WaterShock.discharge(level, player);
 
 		switch (inf.kind()) {
 			case SWORD -> sword(level, player, target, mode);
@@ -249,25 +252,49 @@ public final class HitLogic {
 			return;
 		}
 		fall(player).landed = 0;
-		// 7 fulmini veri di Minecraft in rapida sequenza sul bersaglio, 12 danni in tutto.
+		// 4 fulmini veri di Minecraft in rapida sequenza sul bersaglio, 12 danni in tutto.
 		// Il fulmine non incendia e non trasforma i mob: il danno lo dà la mod.
-		float each = 12.0F / 7.0F;
+		float each = 12.0F / 4.0F;
 		// i fulmini cadono comunque: se il colpo dall'alto ha già ucciso il mob, scendono dove si trovava
 		Effects.crack(level, target);
 		final Vec3[] spot = { target.position() };
-		Effects.realLightning(level, spot[0], player);
-		Effects.visualLightning(level, spot[0]);
-		target.invulnerableTime = 0;
-		target.hurtServer(level, level.damageSources().playerAttack(player), each);
-		Sched.repeat(6, 3, i -> {
+		// scena: la telecamera esce di tre quarti mentre schiacci il martello e cadono i fulmini, uno dopo l'altro
+		if (player instanceof net.minecraft.server.level.ServerPlayer sp) Cinematic.start(sp, spot[0]);
+		Sched.later(Cinematic.FIRST_STRIKE, () -> {
 			if (target.isAlive()) spot[0] = target.position();
-			Effects.realLightning(level, spot[0], player);
-			Effects.visualLightning(level, spot[0]);
-			if (!target.isAlive()) return;
-			Effects.sparks(level, Effects.chest(target), 16, 0.4);
-			target.invulnerableTime = 0;
-			target.hurtServer(level, level.damageSources().playerAttack(player), each);
+			Effects.maceStrike(level, spot[0]);
+			vanillaBolt(level, player, spot[0]);
+			if (target.isAlive()) {
+				target.invulnerableTime = 0;
+				target.hurtServer(level, level.damageSources().playerAttack(player), each);
+			}
+			// altri 3 fulmini, uno ogni STRIKE_EVERY tick (4 in tutto)
+			for (int n = 1; n <= 3; n++) {
+				int nn = n;
+				Sched.later(n * Cinematic.STRIKE_EVERY, () -> {
+				if (target.isAlive()) spot[0] = target.position();
+				Effects.maceStrike(level, spot[0]);
+				// 3 fulmini veri di Minecraft in tutto: al 1°, 2° e 4° colpo
+				if (nn != 2) vanillaBolt(level, player, spot[0]);
+				if (!target.isAlive()) return;
+				Effects.sparks(level, Effects.chest(target), 16, 0.4);
+				target.invulnerableTime = 0;
+				target.hurtServer(level, level.damageSources().playerAttack(player), each);
+				});
+			}
 		});
+	}
+
+	/**
+	 * Fulmine vero di Minecraft (solo effetto, niente fuoco o danno extra) un po' oltre il mob, dalla parte opposta al giocatore:
+	 * la sua colonna di luce non passa sopra il giocatore.
+	 */
+	private static void vanillaBolt(ServerLevel level, LivingEntity player, Vec3 at) {
+		Vec3 away = at.subtract(player.position()).multiply(1, 0, 1);
+		away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize();
+		RandomSource r = level.getRandom();
+		Vec3 side = new Vec3(-away.z, 0, away.x).scale((r.nextDouble() - 0.5) * 1.6);
+		Effects.realLightning(level, at.add(away.scale(1.6)).add(side), (net.minecraft.world.entity.player.Player) player);
 	}
 
 	private static void pvp(LivingEntity attacker, LivingEntity target) {

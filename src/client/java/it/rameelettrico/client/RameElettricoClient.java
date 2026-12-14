@@ -39,10 +39,13 @@ public class RameElettricoClient implements ClientModInitializer {
 		// effetto a schermo quando un altro giocatore ti colpisce con un'arma infusa
 		ClientPlayNetworking.registerGlobalReceiver(ShockPayload.TYPE, (payload, ctx) -> ShockOverlay.trigger(payload.ticks()));
 		HudElementRegistry.addLast(RameElettrico.id("shock"), ShockOverlay::render);
+		HudElementRegistry.addLast(RameElettrico.id("cine"), CinematicCamera::renderHud);
+		ClientPlayNetworking.registerGlobalReceiver(it.rameelettrico.net.CinePayload.TYPE, (payload, ctx) -> CinematicCamera.start(payload));
 		// fulmini disegnati
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, ctx) -> BoltRenderer.add(payload));
 		WorldRenderEvents.BEFORE_ENTITIES.register(BoltRenderer::render);
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> BoltRenderer.clear());
+		WorldRenderEvents.BEFORE_ENTITIES.register(CrackRenderer::render);
+		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { BoltRenderer.clear(); CinematicCamera.stop(); });
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			ShockOverlay.tick();

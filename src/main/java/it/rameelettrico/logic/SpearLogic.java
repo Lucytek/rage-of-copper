@@ -123,8 +123,8 @@ public final class SpearLogic {
 				if (t instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, new ShockPayload(28));
 			});
 		}
-		// campo elettrico a terra dove hai trafitto il primo nemico: raggio 3 blocchi
-		Sched.later(4, () -> field(level, player, first.position(), targets, base));
+		// campo elettrico a terra attorno a te: raggio 3 blocchi, ti segue mentre ti muovi
+		Sched.later(4, () -> field(level, player, targets, base));
 	}
 
 	public static final double FIELD_RADIUS = 3.0;
@@ -134,24 +134,27 @@ public final class SpearLogic {
 	 * Campo elettrico sul terreno, raggio 3 blocchi, per 2,5 secondi:
 	 * appena nasce fa il danno base a tutti i nemici dentro, poi una scossa da 2 ogni mezzo secondo.
 	 */
-	private static void field(ServerLevel level, Player player, Vec3 c, List<LivingEntity> pierced, float base) {
-		Effects.flash(level, c.add(0, 0.4, 0), 2.6F, Effects.RGB_CYAN, 8);
-		Effects.wave(level, c, (float) FIELD_RADIUS, Effects.RGB_CYAN, 10);
-		Effects.sound(level, c, ModSounds.ZAP_HEAVY, 1.0F, 1.2F);
-		for (LivingEntity o : inField(level, player, c)) {
+	private static void field(ServerLevel level, Player player, List<LivingEntity> pierced, float base) {
+		Vec3 start = player.position();
+		Effects.flash(level, start.add(0, 0.1, 0), 2.6F, Effects.RGB_CYAN, 8);
+		Effects.wave(level, start, (float) FIELD_RADIUS, Effects.RGB_CYAN, 10);
+		Effects.sound(level, start, ModSounds.ZAP_HEAVY, 1.0F, 1.2F);
+		for (LivingEntity o : inField(level, player, start)) {
 			if (pierced.contains(o)) continue;
-			Effects.arc(level, c.add(0, 0.2, 0), Effects.chest(o), 0.4);
+			Effects.arc(level, start.add(0, 0.2, 0), Effects.chest(o), 0.4);
 			o.invulnerableTime = 0;
 			o.hurtServer(level, level.damageSources().playerAttack(player), base);
 			if (o instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, new ShockPayload(20));
 		}
 		Sched.repeat(FIELD_TICKS / 2, 2, step -> {
 			int t = step * 2;
+			if (!player.isAlive()) return;
+			Vec3 c = player.position();
 			var r = level.getRandom();
 			// scariche che strisciano sul terreno dentro il cerchio
 			for (int i = 0; i < 2; i++) {
-				double a1 = r.nextDouble() * Math.PI * 2, d1 = r.nextDouble() * FIELD_RADIUS;
-				double a2 = a1 + (r.nextDouble() - 0.5) * 2.2, d2 = r.nextDouble() * FIELD_RADIUS;
+				double a1 = r.nextDouble() * Math.PI * 2, d1 = 1.0 + r.nextDouble() * (FIELD_RADIUS - 1.0);
+				double a2 = a1 + (r.nextDouble() - 0.5) * 2.2, d2 = 1.0 + r.nextDouble() * (FIELD_RADIUS - 1.0);
 				Vec3 p1 = c.add(Math.cos(a1) * d1, 0.08, Math.sin(a1) * d1), p2 = c.add(Math.cos(a2) * d2, 0.08, Math.sin(a2) * d2);
 				Effects.bolt(level, p1, p2, 0.06F, Effects.RGB_CYAN, 4, 0.9F, 1, 1);
 			}

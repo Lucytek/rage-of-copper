@@ -179,6 +179,7 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, AltarBlockEntity be) {
+		if (level.getGameTime() % 20 == 0) MachineTopBlock.ensure(level, pos);
 		if (!(level instanceof ServerLevel sl)) return;
 		be.tickDisplays(sl);
 		if (be.progress <= 0) return;
