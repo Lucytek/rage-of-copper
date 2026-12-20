@@ -93,6 +93,20 @@ Il jar esce in `build/libs/`. Con `./gradlew runClient` parte un Minecraft di pr
 
 La cartella `tools/` contiene gli script PowerShell che generano texture di carica, modelli delle armi, della bobina e dell'altare.
 
+### Com'è organizzato il codice
+
+| Cartella o file | Ruolo |
+|---|---|
+| `src/main/.../item/` | Le armi infuse e le loro registrazioni |
+| `src/main/.../logic/` | Regole di gioco: colpi (`HitLogic`), lancia, piccone (`Mining`), acqua, carica, effetti e suoni |
+| `src/main/.../block/Altar*` | Altare ossidato: blocco, infusione, finestra |
+| `src/main/.../block/TeslaCoilBlock`, `TeslaCoilBlockEntity` | Bobina di Tesla: blocco, ricarica e salvataggio |
+| `src/main/.../block/CoilFuelBlock`, `CoilWeaponDisplay` | Parti visibili della bobina: il blocco di rame che si sbriciola e l'arma che galleggia |
+| `src/main/.../world/` | Altare e bobina nelle Trial Chamber |
+| `src/main/.../net/` | Pacchetti tra server e client |
+| `src/client/` | Disegno di fulmini, crepe e bagliori, scena del martello, finestra dell'altare |
+| `src/gametest/` | Prova automatica in gioco |
+
 ## Crediti
 
 Sviluppata da [Lucytek](https://github.com/Lucytek).
