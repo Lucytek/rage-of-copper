@@ -96,3 +96,7 @@ La cartella `tools/` contiene gli script PowerShell che generano texture di cari
 ## Crediti
 
 Creata da Lucytek.
+
+---
+
+Sviluppato da [Lucytek](https://github.com/Lucytek).
