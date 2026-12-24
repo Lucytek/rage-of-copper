@@ -51,8 +51,8 @@ public class RameElettricoClient implements ClientModInitializer {
 
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
 			if (!(stack.getItem() instanceof Infused inf)) return;
-			lines.add(1, Component.literal("Carica: " + Charge.shown(stack) + "/" + inf.maxCharge()).withStyle(ChatFormatting.AQUA));
-			if (inf.gold()) lines.add(2, Component.literal("Oro: +30% di danno, 1,7 cariche a colpo").withStyle(ChatFormatting.GOLD));
+			lines.add(1, Component.translatable("tooltip.rame_elettrico.charge", Charge.shown(stack), inf.maxCharge()).withStyle(ChatFormatting.AQUA));
+			if (inf.gold()) lines.add(2, Component.translatable("tooltip.rame_elettrico.gold").withStyle(ChatFormatting.GOLD));
 		});
 	}
 

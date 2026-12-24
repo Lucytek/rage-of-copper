@@ -62,7 +62,7 @@ public final class Mining {
 			Vec3 c = Vec3.atCenterOf(pos);
 
 			if (Copper.count(player) <= 0) {
-				if (d.streak > 0 || d.fast) stop(sl, player, tool, d, "Niente rame: niente boost e niente triplo.");
+				if (d.streak > 0 || d.fast) stop(sl, player, tool, d, "message.rame_elettrico.mining.no_copper");
 				return;
 			}
 			if (!state.is(BlockTags.MINEABLE_WITH_PICKAXE)) return;
@@ -82,7 +82,7 @@ public final class Mining {
 				for (int i = 0; i < 2; i++) for (ItemStack s : drops) Block.popResource(sl, pos, s.copy());
 				Effects.strike(sl, c, 3.5);
 				Effects.sound(sl, c, ModSounds.ZAP, 0.9F, 1.3F);
-				HitLogic.actionbar(player, Component.literal("Drop ×3!").withStyle(ChatFormatting.AQUA));
+				HitLogic.actionbar(player, Component.translatable("message.rame_elettrico.mining.triple").withStyle(ChatFormatting.AQUA));
 			}
 
 			if (d.fast) {
@@ -106,7 +106,7 @@ public final class Mining {
 		jingle(level, player, new float[] {0.5F, 0.63F, 0.75F, 1.0F, 1.26F, 1.5F, 2.0F}, 2);
 		for (int i = 0; i < 3; i++) Sched.later(i * 3, () -> Effects.strike(level, block, 4.0));
 		Effects.ring(level, player.position(), 2.5);
-		HitLogic.actionbar(player, Component.literal("Modalità veloce: +50% di velocità!").withStyle(ChatFormatting.AQUA));
+		HitLogic.actionbar(player, Component.translatable("message.rame_elettrico.mining.fast_on").withStyle(ChatFormatting.AQUA));
 	}
 
 	private static void stop(ServerLevel level, Player player, ItemStack tool, Data d, String why) {
@@ -118,7 +118,7 @@ public final class Mining {
 			Effects.sound(level, player, ModSounds.FAST_OFF, 0.9F, 1.0F);
 			jingle(level, player, new float[] {2.0F, 1.5F, 1.12F, 0.84F, 0.6F}, 2);
 		}
-		if (why != null) HitLogic.actionbar(player, Component.literal(why).withStyle(ChatFormatting.GRAY));
+		if (why != null) HitLogic.actionbar(player, Component.translatable(why).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Musichetta: note di un blocco musicale in sequenza. */
@@ -141,7 +141,7 @@ public final class Mining {
 			return;
 		}
 		if (d.streak > 0 && level.getGameTime() - d.last > IDLE_TICKS) {
-			stop(level, player, stack, d, d.fast ? "Modalità veloce finita: 8 secondi senza minare." : null);
+			stop(level, player, stack, d, d.fast ? "message.rame_elettrico.mining.fast_off" : null);
 		} else if (d.streak == 0 && stack.getOrDefault(ModComponents.MINING_BOOST, 0F) > 0) {
 			stack.set(ModComponents.MINING_BOOST, 0F);
 		}

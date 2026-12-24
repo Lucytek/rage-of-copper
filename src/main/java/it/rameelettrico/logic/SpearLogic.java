@@ -79,12 +79,12 @@ public final class SpearLogic {
 		float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 
 		if (ingots <= 0) {
-			HitLogic.actionbar(player, Component.literal("Niente rame nell'inventario: l'arma fa solo 1 di danno.").withStyle(ChatFormatting.RED));
+			HitLogic.actionbar(player, Component.translatable("message.rame_elettrico.no_copper").withStyle(ChatFormatting.RED));
 			if (!targets.isEmpty()) targets.get(0).hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
 			return;
 		}
 		if (ingots < 5) {
-			HitLogic.actionbar(player, Component.literal("Solo " + ingots + (ingots == 1 ? " lingotto" : " lingotti") + ": la carica ne vuole 5, parte un colpo normale.").withStyle(ChatFormatting.GOLD));
+			HitLogic.actionbar(player, Component.translatable(ingots == 1 ? "message.rame_elettrico.spear.one_ingot" : "message.rame_elettrico.spear.few_ingots", ingots, 5).withStyle(ChatFormatting.GOLD));
 			if (!targets.isEmpty()) {
 				LivingEntity t = targets.get(0);
 				if (t.hurtServer(level, level.damageSources().playerAttack(player), base)) {
