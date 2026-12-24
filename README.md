@@ -2,7 +2,7 @@
 
 # Rage of Copper
 
-Mod per **Minecraft 1.21.11** (Fabric): infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
+Mod per **Minecraft 1.21.11** (Fabric) e **26.2** (Fabric e NeoForge): infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
 
 ## Screenshot
 
@@ -19,9 +19,18 @@ Mod per **Minecraft 1.21.11** (Fabric): infondi il rame nelle armi di ferro e d'
 
 ## Installazione
 
-1. Installa [Fabric Loader](https://fabricmc.net/use/) per Minecraft 1.21.11 (loader 0.20.1 o più recente).
-2. Metti nella cartella `mods` il jar della mod (lo trovi nelle [Release](https://github.com/Lucytek/rage-of-copper/releases)) insieme a [Fabric API](https://modrinth.com/mod/fabric-api).
-3. Serve Java 21.
+Scegli il jar per il tuo Minecraft: armi, regole ed effetti sono gli stessi, ma i file non sono intercambiabili.
+
+| Minecraft | Edizione | Cosa serve | File |
+|---|---|---|---|
+| 1.21.11 | [Fabric](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.9) | Fabric Loader 0.20.1+, Fabric API, Java 21 | `rage-of-copper-1.0.9.jar` |
+| 26.2 | [Fabric](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.9-fabric-26.2) | Fabric Loader 0.20.1+, Fabric API, Java 25 | `rage-of-copper-fabric-26.2-1.0.9.jar` |
+| 26.2 | [NeoForge](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.9-neoforge) | NeoForge 26.2.0.95+, Java 25 | `rage-of-copper-neoforge-1.0.9.jar` |
+
+1. Installa [Fabric Loader](https://fabricmc.net/use/) o [NeoForge](https://neoforged.net/) per la tua versione di Minecraft.
+2. Metti il jar della mod nella cartella `mods`. Con Fabric aggiungi anche [Fabric API](https://modrinth.com/mod/fabric-api) per la stessa versione di Minecraft.
+
+Questo ramo contiene il codice per Minecraft 1.21.11; quello per 26.2 è nei rami [`fabric-26.2`](https://github.com/Lucytek/rage-of-copper/tree/fabric-26.2) e [`neoforge-26.2`](https://github.com/Lucytek/rage-of-copper/tree/neoforge-26.2).
 
 ## Come funziona
 
