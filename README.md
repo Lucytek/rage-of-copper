@@ -23,9 +23,9 @@ Scegli il jar per il tuo Minecraft: armi, regole ed effetti sono gli stessi, ma 
 
 | Minecraft | Edizione | Cosa serve | File |
 |---|---|---|---|
-| 1.21.11 | [Fabric](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.9) | Fabric Loader 0.20.1+, Fabric API, Java 21 | `rage-of-copper-1.0.9.jar` |
-| 26.2 | [Fabric](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.9-fabric-26.2) | Fabric Loader 0.20.1+, Fabric API, Java 25 | `rage-of-copper-fabric-26.2-1.0.9.jar` |
-| 26.2 | [NeoForge](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.9-neoforge) | NeoForge 26.2.0.95+, Java 25 | `rage-of-copper-neoforge-1.0.9.jar` |
+| 1.21.11 | [Fabric](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.10) | Fabric Loader 0.20.1+, Fabric API, Java 21 | `rage-of-copper-1.0.10.jar` |
+| 26.2 | [Fabric](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.10-fabric-26.2) | Fabric Loader 0.20.1+, Fabric API, Java 25 | `rage-of-copper-fabric-26.2-1.0.10.jar` |
+| 26.2 | [NeoForge](https://github.com/Lucytek/rage-of-copper/releases/tag/v1.0.10-neoforge) | NeoForge 26.2.0.95+, Java 25 | `rage-of-copper-neoforge-1.0.10.jar` |
 
 1. Installa [Fabric Loader](https://fabricmc.net/use/) o [NeoForge](https://neoforged.net/) per la tua versione di Minecraft.
 2. Metti il jar della mod nella cartella `mods`. Con Fabric aggiungi anche [Fabric API](https://modrinth.com/mod/fabric-api) per la stessa versione di Minecraft.

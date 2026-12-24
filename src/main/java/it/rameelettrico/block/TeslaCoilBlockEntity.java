@@ -93,7 +93,7 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 		if (!(level instanceof ServerLevel sl)) return;
 		if (stack.getItem() instanceof Infused) {
 			if (!weapon.isEmpty()) {
-				msg(player, "C'è già un'arma sulla bobina: riprendila a mano vuota.", ChatFormatting.GRAY);
+				msg(player, "message.rame_elettrico.coil.occupied", ChatFormatting.GRAY);
 				return;
 			}
 			weapon = stack.split(1);
@@ -106,15 +106,15 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 		float lv = copperLevel(stack);
 		if (lv < 0) return;
 		if (weapon.isEmpty()) {
-			msg(player, "Metti prima un'arma infusa sulla bobina.", ChatFormatting.GRAY);
+			msg(player, "message.rame_elettrico.coil.no_weapon", ChatFormatting.GRAY);
 			return;
 		}
 		if (t > 0) {
-			msg(player, "La bobina sta già lavorando.", ChatFormatting.GRAY);
+			msg(player, "message.rame_elettrico.coil.busy", ChatFormatting.GRAY);
 			return;
 		}
 		if (Charge.fraction(weapon) >= 1F) {
-			msg(player, "L'arma è già carica al massimo.", ChatFormatting.AQUA);
+			msg(player, "message.rame_elettrico.coil.full", ChatFormatting.AQUA);
 			return;
 		}
 		fuel = stack.copyWithCount(1);
@@ -125,14 +125,14 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 		from = Charge.get(weapon);
 		to = Math.min(Charge.max(weapon), from + lv * Charge.max(weapon));
 		fuelBlock.spawn(sl);
-		if (burn) msg(player, "Il rame nuovo brucia e basta: serve rame che ha preso la patina.", ChatFormatting.GOLD);
+		if (burn) msg(player, "message.rame_elettrico.coil.burn", ChatFormatting.GOLD);
 		setChanged();
 	}
 
 	public void takeWeapon(Player player) {
 		if (!(level instanceof ServerLevel sl) || weapon.isEmpty()) return;
 		if (t > 0) {
-			msg(player, "Aspetta che finisca la ricarica.", ChatFormatting.GRAY);
+			msg(player, "message.rame_elettrico.coil.wait", ChatFormatting.GRAY);
 			return;
 		}
 		ItemStack w = weapon;
@@ -143,8 +143,8 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 		setChanged();
 	}
 
-	private static void msg(Player p, String s, ChatFormatting c) {
-		p.displayClientMessage(Component.literal(s).withStyle(c), true);
+	private static void msg(Player p, String key, ChatFormatting c, Object... args) {
+		p.displayClientMessage(Component.translatable(key, args).withStyle(c), true);
 	}
 
 	private void setRings(ServerLevel sl, int n) {
@@ -238,7 +238,7 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 		Effects.sound(sl, w, ModSounds.TESLA_BURST, 1.0F, 1.0F);
 		sl.playSound(null, worldPosition, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 1.2F, 1.6F);
 		for (Player p : sl.getEntitiesOfClass(Player.class, new AABB(worldPosition).inflate(8))) {
-			msg(p, "Ricarica completata: " + Charge.shown(weapon) + "/" + Charge.max(weapon), ChatFormatting.AQUA);
+			msg(p, "message.rame_elettrico.coil.done", ChatFormatting.AQUA, Charge.shown(weapon), Charge.max(weapon));
 		}
 	}
 
