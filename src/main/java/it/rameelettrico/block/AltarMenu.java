@@ -7,12 +7,12 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Finestra dell'altare: una crafting table. Quando la ricetta è completa il risultato compare a destra;
@@ -122,7 +122,7 @@ public class AltarMenu extends AbstractContainerMenu {
 
 	/** Clic sul risultato non ancora fatto: parte l'infusione. Tutto il resto è come in ogni finestra. */
 	@Override
-	public void clicked(int slotId, int button, ClickType type, Player player) {
+	public void clicked(int slotId, int button, ContainerInput type, Player player) {
 		if (slotId == RESULT && !finished()) {
 			if (altar != null && slots.get(RESULT).hasItem()) altar.tryStart(player);
 			return;

@@ -6,7 +6,7 @@ import it.rameelettrico.ModComponents;
 import it.rameelettrico.RameElettrico;
 import it.rameelettrico.client.mixin.MultiPlayerGameModeAccessor;
 import it.rameelettrico.item.InfusedPickaxeItem;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -28,7 +28,7 @@ public final class CrackRenderer {
 
 	private CrackRenderer() {}
 
-	public static void render(WorldRenderContext ctx) {
+	public static void render(LevelRenderContext ctx) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null || mc.gameMode == null || !mc.gameMode.isDestroying()) return;
 		ItemStack st = mc.player.getMainHandItem();
@@ -38,12 +38,12 @@ public final class CrackRenderer {
 		float prog = gm.rameElettrico$destroyProgress();
 		if (prog <= 0) return;
 		int stage = Math.min(9, (int) (prog * 10));
-		Vec3 cam = mc.gameRenderer.getMainCamera().position();
+		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		float r = 1F, g = 1F, b = 1F;
-		PoseStack ps = ctx.matrices();
+		PoseStack ps = ctx.poseStack();
 		ps.pushPose();
 		ps.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
-		ctx.commandQueue().submitCustomGeometry(ps, RenderTypes.entityTranslucentEmissive(TEX[stage]), (pose, vc) -> {
+		ctx.submitNodeCollector().submitCustomGeometry(ps, RenderTypes.entityTranslucentEmissive(TEX[stage]), (pose, vc) -> {
 			for (Direction d : Direction.values()) face(pose, vc, d, r, g, b);
 		});
 		ps.popPose();

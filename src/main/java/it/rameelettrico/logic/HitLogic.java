@@ -11,8 +11,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -86,7 +86,7 @@ public final class HitLogic {
 	}
 
 	public static void init() {
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_WORLD_TICK.register(HitLogic::tickFall);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(HitLogic::tickFall);
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!(level instanceof ServerLevel sl)) return InteractionResult.PASS;
 			ItemStack stack = player.getMainHandItem();
@@ -309,6 +309,6 @@ public final class HitLogic {
 	}
 
 	public static void actionbar(Player player, Component text) {
-		player.displayClientMessage(text, true);
+		player.sendOverlayMessage(text);
 	}
 }

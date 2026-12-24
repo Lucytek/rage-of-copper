@@ -2,7 +2,7 @@
 
 # Rage of Copper
 
-Mod per **Minecraft 1.21.11** (Fabric): infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
+Mod per **Minecraft 26.2** (Fabric): infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
 
 ## Screenshot
 
@@ -19,9 +19,11 @@ Mod per **Minecraft 1.21.11** (Fabric): infondi il rame nelle armi di ferro e d'
 
 ## Installazione
 
-1. Installa [Fabric Loader](https://fabricmc.net/use/) per Minecraft 1.21.11 (loader 0.20.1 o più recente).
-2. Metti nella cartella `mods` il jar della mod (lo trovi nelle [Release](https://github.com/Lucytek/rage-of-copper/releases)) insieme a [Fabric API](https://modrinth.com/mod/fabric-api).
-3. Serve Java 21.
+1. Installa [Fabric Loader](https://fabricmc.net/use/) per Minecraft 26.2 (loader 0.20.1 o più recente).
+2. Metti nella cartella `mods` il jar della mod (lo trovi nelle [Release](https://github.com/Lucytek/rage-of-copper/releases)) insieme a [Fabric API](https://modrinth.com/mod/fabric-api) per 26.2.
+3. Serve Java 25.
+
+Esistono anche la versione Fabric per Minecraft 1.21.11 e quella NeoForge per 26.2: ognuna ha il suo jar nelle [Release](https://github.com/Lucytek/rage-of-copper/releases) e non sono intercambiabili.
 
 ## Come funziona
 

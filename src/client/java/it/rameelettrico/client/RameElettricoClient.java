@@ -9,15 +9,13 @@ import it.rameelettrico.logic.Charge;
 import it.rameelettrico.logic.Effects;
 import it.rameelettrico.net.FxPayload;
 import it.rameelettrico.net.ShockPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -34,17 +32,15 @@ public class RameElettricoClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		MenuScreens.register(ModBlocks.ALTAR_MENU, AltarScreen::new);
-		BlockRenderLayerMap.putBlock(ModBlocks.TESLA_COIL, ChunkSectionLayer.CUTOUT);
 
 		// effetto a schermo quando un altro giocatore ti colpisce con un'arma infusa
 		ClientPlayNetworking.registerGlobalReceiver(ShockPayload.TYPE, (payload, ctx) -> ShockOverlay.trigger(payload.ticks()));
 		HudElementRegistry.addLast(RameElettrico.id("shock"), ShockOverlay::render);
-		HudElementRegistry.addLast(RameElettrico.id("cine"), CinematicCamera::renderHud);
 		ClientPlayNetworking.registerGlobalReceiver(it.rameelettrico.net.CinePayload.TYPE, (payload, ctx) -> CinematicCamera.start(payload));
 		// fulmini disegnati
 		ClientPlayNetworking.registerGlobalReceiver(FxPayload.TYPE, (payload, ctx) -> BoltRenderer.add(payload));
-		WorldRenderEvents.BEFORE_ENTITIES.register(BoltRenderer::render);
-		WorldRenderEvents.BEFORE_ENTITIES.register(CrackRenderer::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(BoltRenderer::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(CrackRenderer::render);
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> { BoltRenderer.clear(); CinematicCamera.stop(); });
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

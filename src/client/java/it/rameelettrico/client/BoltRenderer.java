@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.rameelettrico.net.FxPayload;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -59,15 +59,15 @@ public final class BoltRenderer {
 		ACTIVE.clear();
 	}
 
-	public static void render(WorldRenderContext ctx) {
+	public static void render(LevelRenderContext ctx) {
 		if (ACTIVE.isEmpty()) return;
 		Minecraft mc = Minecraft.getInstance();
-		Vec3 cam = mc.gameRenderer.getMainCamera().position();
+		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		List<Fx> snapshot = new ArrayList<>(ACTIVE);
-		PoseStack ps = ctx.matrices();
+		PoseStack ps = ctx.poseStack();
 		ps.pushPose();
-		ctx.commandQueue().submitCustomGeometry(ps, GlowRender.GLOW, (pose, vc) -> {
+		ctx.submitNodeCollector().submitCustomGeometry(ps, GlowRender.GLOW, (pose, vc) -> {
 			Matrix4f m = pose.pose();
 			for (Fx f : snapshot) {
 				float age = Math.min(f.p.life(), f.age + pt);

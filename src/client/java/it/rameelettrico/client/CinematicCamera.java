@@ -1,9 +1,7 @@
 package it.rameelettrico.client;
 
 import it.rameelettrico.net.CinePayload;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
@@ -134,9 +132,5 @@ public final class CinematicCamera {
 		float air = t < SLAM_END ? up : 0;
 		m.rightLeg.xRot = -0.6F * air + 0.35F * slam * (1 - back);
 		m.leftLeg.xRot = 0.3F * air - 0.25F * slam * (1 - back);
-	}
-
-	/** Nessuna banda o velo sullo schermo: l'immagine resta intera. */
-	public static void renderHud(GuiGraphics g, DeltaTracker delta) {
 	}
 }

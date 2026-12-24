@@ -15,7 +15,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 
 	/** Foto pulita: niente notifiche in alto. */
 	private static void shot(ClientGameTestContext ctx, String name) {
-		ctx.runOnClient(mc -> mc.getToastManager().clear());
+		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
 		ctx.waitTick();
 		ctx.takeScreenshot(name);
 	}
@@ -24,7 +24,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.getInput().resizeWindow(1600, 900);
 		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
-			sp.getClientWorld().waitForChunksRender();
+			sp.getConnection().waitForChunksRender();
 			TestServerContext s = sp.getServer();
 			s.runCommand("gamemode creative @a");
 			s.runCommand("time set noon");
@@ -52,7 +52,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			shot(ctx, "01_barra");
 			// da qui foto senza interfaccia, come con F1
-			ctx.runOnClient(mc -> mc.options.hideGui = true);
+			ctx.runOnClient(mc -> mc.gui.hud.toggle());
 
 			// menu creativo della mod
 			ctx.runOnClient(mc -> {
@@ -61,14 +61,14 @@ public class ProvaInGioco implements FabricClientGameTest {
 					f.setAccessible(true);
 					f.set(null, it.rameelettrico.block.ModBlocks.TAB);
 				} catch (Exception e) { System.out.println("[PROVA] scheda campo: " + e); }
-				mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
+				mc.gui.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
 			});
 			ctx.waitTicks(5);
 			ctx.runOnClient(mc -> {
 				try {
 					var m = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
 					m.setAccessible(true);
-					m.invoke(mc.screen, it.rameelettrico.block.ModBlocks.TAB);
+					m.invoke(mc.gui.screen(), it.rameelettrico.block.ModBlocks.TAB);
 				} catch (Exception e) { System.out.println("[PROVA] scheda: " + e); }
 			});
 			ctx.waitTicks(5);
@@ -118,7 +118,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 				var lvl = srv.overworld();
 				for (int x = -4; x <= 5; x++) for (int y = -61; y <= -57; y++) for (int z = -4; z <= 5; z++) {
 					var bp = new net.minecraft.core.BlockPos(x, y, z);
-					if (lvl.getBlockState(bp).is(net.minecraft.world.level.block.Blocks.OXIDIZED_COPPER)) System.out.println("[PROVA] rame ossidato piazzato in " + bp);
+					if (lvl.getBlockState(bp).is(net.minecraft.world.level.block.Blocks.COPPER_BLOCK.weathering().oxidized())) System.out.println("[PROVA] rame ossidato piazzato in " + bp);
 				}
 			});
 			ctx.waitTicks(10);
@@ -157,8 +157,8 @@ public class ProvaInGioco implements FabricClientGameTest {
 			s.runOnServer(srv -> {
 				var be = (it.rameelettrico.block.AltarBlockEntity) srv.overworld().getBlockEntity(new net.minecraft.core.BlockPos(0, -60, 2));
 				var inv = be.inventory();
-				for (int i = 0; i < 3; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OXIDIZED_COPPER));
-				for (int i = 3; i < 9; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK));
+				for (int i = 0; i < 3; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK.weathering().oxidized()));
+				for (int i = 3; i < 9; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK.weathering().unaffected()));
 				inv.setItem(4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_AXE));
 			});
 			ctx.waitTicks(30);
@@ -203,7 +203,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(0, -62, -15, 20, -55, 5), e -> true))
-					System.out.println("[PROVA] lancia " + e.getTags() + " x=" + e.getX() + " z=" + e.getZ() + " vita=" + e.getHealth());
+					System.out.println("[PROVA] lancia " + e.entityTags() + " x=" + e.getX() + " z=" + e.getZ() + " vita=" + e.getHealth());
 			});
 			s.runCommand("kill @e[type=husk]");
 
@@ -270,8 +270,8 @@ public class ProvaInGioco implements FabricClientGameTest {
 	}
 
 	private static void clicRisultato(ClientGameTestContext ctx) {
-		ctx.runOnClient(mc -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, it.rameelettrico.block.AltarMenu.RESULT, 0,
-			net.minecraft.world.inventory.ClickType.PICKUP, mc.player));
+		ctx.runOnClient(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, it.rameelettrico.block.AltarMenu.RESULT, 0,
+			net.minecraft.world.inventory.ContainerInput.PICKUP, mc.player));
 	}
 
 	/** Finestra dell'altare: vuota, ricetta completa, pochi livelli, infusione in corso, arma finita e presa. */
@@ -295,8 +295,8 @@ public class ProvaInGioco implements FabricClientGameTest {
 		// Maiusc+clic sui tre slot della barra rapida
 		for (int i = 0; i < 3; i++) {
 			int slot = 37 + i;
-			ctx.runOnClient(mc -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot, 0,
-				net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player));
+			ctx.runOnClient(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0,
+				net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player));
 			ctx.waitTicks(2);
 		}
 		ctx.waitTicks(5);
@@ -447,7 +447,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(45, -63, -15, 75, -55, 20), e -> true))
-					System.out.println("[PROVA] acqua " + e.getTags() + " vita=" + e.getHealth());
+					System.out.println("[PROVA] acqua " + e.entityTags() + " vita=" + e.getHealth());
 				System.out.println("[PROVA] acqua dopo: giocatore=" + srv.getPlayerList().getPlayers().get(0).getHealth());
 			});
 			s.runCommand("kill @e[type=husk]");

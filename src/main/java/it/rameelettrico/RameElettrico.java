@@ -24,9 +24,9 @@ public class RameElettrico implements ModInitializer {
 		ModComponents.init();
 		ModItems.init();
 		ModBlocks.init();
-		PayloadTypeRegistry.playS2C().register(ShockPayload.TYPE, ShockPayload.CODEC);
-		PayloadTypeRegistry.playS2C().register(it.rameelettrico.net.CinePayload.TYPE, it.rameelettrico.net.CinePayload.CODEC);
-		PayloadTypeRegistry.playS2C().register(it.rameelettrico.net.FxPayload.TYPE, it.rameelettrico.net.FxPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ShockPayload.TYPE, ShockPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(it.rameelettrico.net.CinePayload.TYPE, it.rameelettrico.net.CinePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(it.rameelettrico.net.FxPayload.TYPE, it.rameelettrico.net.FxPayload.CODEC);
 		Sched.init();
 		HitLogic.init();
 		Mining.init();

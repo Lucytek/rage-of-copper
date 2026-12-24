@@ -50,7 +50,7 @@ public final class TrialChamberMachines {
 			if (chunkBox.minX() == 288 && chunkBox.minZ() == 288) System.out.println("[PROVA] trial pezzi=" + start.getPieces().size() + " stanze=" + rooms.size() + " -> " + sb);
 		}
 		if (rooms.isEmpty()) return;
-		Random r = new Random(level.getSeed() ^ start.getChunkPos().toLong() * 0x9E3779B97F4A7C15L ^ 0x52414745L);
+		Random r = new Random(level.getSeed() ^ start.getChunkPos().pack() * 0x9E3779B97F4A7C15L ^ 0x52414745L);
 		boolean altar = r.nextFloat() < ALTAR_CHANCE;
 		boolean coil = r.nextFloat() < COIL_CHANCE;
 		StructurePiece altarRoom = rooms.get(r.nextInt(rooms.size()));

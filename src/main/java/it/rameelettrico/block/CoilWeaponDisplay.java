@@ -5,13 +5,13 @@ import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /** L'arma che galleggia tra i due perni: un'entità item display tenuta allineata a quella appoggiata sulla bobina. */
 final class CoilWeaponDisplay {
@@ -19,7 +19,7 @@ final class CoilWeaponDisplay {
 
 	private final TeslaCoilBlockEntity coil;
 	private float spin;
-	private @Nullable Display.ItemDisplay display;
+	private Display.@Nullable ItemDisplay display;
 
 	CoilWeaponDisplay(TeslaCoilBlockEntity coil) {
 		this.coil = coil;
@@ -43,7 +43,7 @@ final class CoilWeaponDisplay {
 	}
 
 	private List<Display.ItemDisplay> findDisplays(ServerLevel sl) {
-		return sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(coil.getBlockPos()).inflate(0.5, 1.5, 0.5), e -> e.getTags().contains(TAG));
+		return sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(coil.getBlockPos()).inflate(0.5, 1.5, 0.5), e -> e.entityTags().contains(TAG));
 	}
 
 	void sync(ServerLevel sl) {
@@ -57,7 +57,7 @@ final class CoilWeaponDisplay {
 			for (int i = 1; i < found.size(); i++) found.get(i).discard();
 		}
 		if (display == null) {
-			Display.ItemDisplay d = EntityType.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
+			Display.ItemDisplay d = EntityTypes.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
 			if (d == null) return;
 			Vec3 p = coil.weaponPos();
 			d.snapTo(p.x, p.y, p.z);

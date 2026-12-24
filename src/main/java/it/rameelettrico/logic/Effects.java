@@ -125,7 +125,7 @@ public final class Effects {
 	/** Grande fulmine dal cielo, solo visivo: niente danni, fuoco o creeper carichi. */
 	/** Fulmine vero di Minecraft (si vede e si sente come quello del temporale), ma senza fuoco e senza danno vanilla. */
 	public static void realLightning(ServerLevel level, Vec3 at, net.minecraft.world.entity.player.Player cause) {
-		net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
 		if (bolt == null) return;
 		bolt.snapTo(at.x, at.y, at.z);
 		bolt.setVisualOnly(true);

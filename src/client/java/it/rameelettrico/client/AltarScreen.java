@@ -2,7 +2,7 @@ package it.rameelettrico.client;
 
 import it.rameelettrico.block.AltarBlockEntity;
 import it.rameelettrico.block.AltarMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -22,24 +22,19 @@ public class AltarScreen extends AbstractContainerScreen<AltarMenu> {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float delta) {
-		super.render(g, mx, my, delta);
-		renderTooltip(g, mx, my);
-	}
-
-	@Override
-	protected void renderBg(GuiGraphics g, float delta, int mx, int my) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		super.extractBackground(g, mx, my, delta);
 		g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0F, 0F, imageWidth, imageHeight, 256, 256);
 		int done = Math.round(ARROW_W * menu.progress());
 		if (done > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, ARROW, ARROW_W, ARROW_H, 0, 0, leftPos + ARROW_X, topPos + ARROW_Y, done, ARROW_H);
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphics g, int mx, int my) {
-		super.renderLabels(g, mx, my);
+	protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
+		super.extractLabels(g, mx, my);
 		// unico avviso: ricetta giusta ma esperienza insufficiente, altrimenti il clic sembrerebbe rotto
 		if (menu.busy() || !AltarBlockEntity.recipeComplete(menu.container()) || AltarBlockEntity.enoughLevels(minecraft.player)) return;
 		Component text = Component.translatable("gui.rame_elettrico.altar.levels", AltarBlockEntity.LEVELS);
-		g.drawString(font, text, imageWidth - 8 - font.width(text), inventoryLabelY, RED, false);
+		g.text(font, text, imageWidth - 8 - font.width(text), inventoryLabelY, RED, false);
 	}
 }

@@ -37,10 +37,10 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 	static final int BURST = 160;  // tutti gli anelli accesi: scoppio
 
 	private static final Map<Item, Float> LEVELS = Map.of(
-		Items.COPPER_BLOCK, 0F, Items.WAXED_COPPER_BLOCK, 0F,
-		Items.EXPOSED_COPPER, 0.30F, Items.WAXED_EXPOSED_COPPER, 0.30F,
-		Items.WEATHERED_COPPER, 0.75F, Items.WAXED_WEATHERED_COPPER, 0.75F,
-		Items.OXIDIZED_COPPER, 1.0F, Items.WAXED_OXIDIZED_COPPER, 1.0F);
+		Items.COPPER_BLOCK.weathering().unaffected(), 0F, Items.COPPER_BLOCK.waxed().unaffected(), 0F,
+		Items.COPPER_BLOCK.weathering().exposed(), 0.30F, Items.COPPER_BLOCK.waxed().exposed(), 0.30F,
+		Items.COPPER_BLOCK.weathering().weathered(), 0.75F, Items.COPPER_BLOCK.waxed().weathered(), 0.75F,
+		Items.COPPER_BLOCK.weathering().oxidized(), 1.0F, Items.COPPER_BLOCK.waxed().oxidized(), 1.0F);
 
 	ItemStack weapon = ItemStack.EMPTY;
 	ItemStack fuel = ItemStack.EMPTY;
@@ -144,7 +144,7 @@ public class TeslaCoilBlockEntity extends BlockEntity {
 	}
 
 	private static void msg(Player p, String s, ChatFormatting c) {
-		p.displayClientMessage(Component.literal(s).withStyle(c), true);
+		p.sendOverlayMessage(Component.literal(s).withStyle(c));
 	}
 
 	private void setRings(ServerLevel sl, int n) {
