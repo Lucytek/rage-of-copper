@@ -2,7 +2,7 @@
 
 # Rage of Copper
 
-Mod per **Minecraft 1.21.11** (Fabric): infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
+Mod per **Minecraft 26.2** (NeoForge); per Minecraft 1.21.11 c'è la versione Fabric: infondi il rame nelle armi di ferro e d'oro e ogni colpo scarica elettricità. Fulmini disegnati a strati, onde d'urto e bagliori, niente particelle.
 
 ## Screenshot
 
@@ -19,9 +19,11 @@ Mod per **Minecraft 1.21.11** (Fabric): infondi il rame nelle armi di ferro e d'
 
 ## Installazione
 
-1. Installa [Fabric Loader](https://fabricmc.net/use/) per Minecraft 1.21.11 (loader 0.20.1 o più recente).
-2. Metti nella cartella `mods` il jar della mod (lo trovi nelle [Release](https://github.com/Lucytek/rage-of-copper/releases)) insieme a [Fabric API](https://modrinth.com/mod/fabric-api).
-3. Serve Java 21.
+1. Installa [NeoForge](https://neoforged.net/) 26.2.0.95 o più recente per Minecraft 26.2.
+2. Metti nella cartella `mods` il jar della mod per NeoForge (lo trovi nelle [Release](https://github.com/Lucytek/rage-of-copper/releases)). Non servono altre mod.
+3. Serve Java 25.
+
+La versione per Minecraft 1.21.11 con Fabric ha un jar diverso: i due non sono intercambiabili.
 
 ## Come funziona
 
@@ -93,7 +95,7 @@ blocco di rame   | blocco di rame       | blocco di rame
 ```
 ./gradlew build
 ```
-Il jar esce in `build/libs/`. Con `./gradlew runClient` parte un Minecraft di prova con la mod; `./gradlew runClientGameTest` lancia la prova automatica che fotografa effetti e blocchi in gioco. `./gradlew runGameTest` prova ricette, infusioni e scossa in acqua senza aprire il gioco.
+Il jar esce in `build/libs/`. Con `./gradlew runClient` parte un Minecraft di prova con la mod; `./gradlew runProva` lancia la prova automatica che fotografa effetti e blocchi in gioco. `./gradlew runGameTestServer` prova ricette, infusioni e scossa in acqua senza aprire il gioco.
 
 La cartella `tools/` contiene gli script PowerShell che generano texture di carica, modelli delle armi, della bobina e dell'altare.
 
@@ -108,8 +110,9 @@ La cartella `tools/` contiene gli script PowerShell che generano texture di cari
 | `src/main/.../block/CoilFuelBlock`, `CoilWeaponDisplay` | Parti visibili della bobina: il blocco di rame che si sbriciola e l'arma che galleggia |
 | `src/main/.../world/` | Altare e bobina nelle Trial Chamber |
 | `src/main/.../net/` | Pacchetti tra server e client |
-| `src/client/` | Disegno di fulmini, crepe e bagliori, scena del martello, finestra dell'altare |
-| `src/gametest/` | Prove automatiche: regole (`ProvaRegole`) e foto in gioco (`ProvaInGioco`) |
+| `src/main/.../client/` | Disegno di fulmini, crepe e bagliori, scena del martello, finestra dell'altare |
+| `src/gametest/` | Prove automatiche: regole (`ProvaRegole`) e foto in gioco (`ProvaInGioco`, che comanda il gioco con `Regia`) |
+| `src/main/templates/META-INF/neoforge.mods.toml` | Nome, versione e requisiti della mod |
 
 ## Crediti
 

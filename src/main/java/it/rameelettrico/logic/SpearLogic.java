@@ -5,7 +5,6 @@ import it.rameelettrico.item.Infused;
 import it.rameelettrico.net.ShockPayload;
 import java.util.Comparator;
 import java.util.List;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Attacco in carica della lancia: tieni premuto il tasto destro per 1,5 secondi, al massimo parte un suono
@@ -120,7 +120,7 @@ public final class SpearLogic {
 				Effects.sparks(level, Effects.chest(t), 40, 0.45);
 				t.invulnerableTime = 0;
 				t.hurtServer(level, level.damageSources().playerAttack(player), base * 2);
-				if (t instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, new ShockPayload(28));
+				if (t instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new ShockPayload(28));
 			});
 		}
 		// campo elettrico a terra attorno a te: raggio 3 blocchi, ti segue mentre ti muovi
@@ -144,7 +144,7 @@ public final class SpearLogic {
 			Effects.arc(level, start.add(0, 0.2, 0), Effects.chest(o), 0.4);
 			o.invulnerableTime = 0;
 			o.hurtServer(level, level.damageSources().playerAttack(player), base);
-			if (o instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, new ShockPayload(20));
+			if (o instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new ShockPayload(20));
 		}
 		Sched.repeat(FIELD_TICKS / 2, 2, step -> {
 			int t = step * 2;
@@ -171,7 +171,7 @@ public final class SpearLogic {
 					Effects.bolt(level, c.add(Math.cos(t) * 1.2, 0.1, Math.sin(t) * 1.2), Effects.chest(o), 0.07F, Effects.RGB_CYAN, 5, 1F, 1, 1);
 					o.invulnerableTime = 0;
 					o.hurtServer(level, level.damageSources().playerAttack(player), 2.0F);
-					if (o instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, new ShockPayload(10));
+					if (o instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new ShockPayload(10));
 				}
 				Effects.sound(level, c, ModSounds.ZAP_SMALL, 0.6F, 0.9F + r.nextFloat() * 0.4F);
 			}

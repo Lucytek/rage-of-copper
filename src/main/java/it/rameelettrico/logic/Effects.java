@@ -2,7 +2,6 @@ package it.rameelettrico.logic;
 
 import it.rameelettrico.ModSounds;
 import it.rameelettrico.net.FxPayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Effetti elettrici, tutti <b>disegnati</b> dal client (BoltRenderer): fulmini che scoccano, lampi di luce,
@@ -45,7 +45,7 @@ public final class Effects {
 
 	private static void send(ServerLevel level, Vec3 near, FxPayload p) {
 		for (ServerPlayer pl : level.players()) {
-			if (pl.position().distanceToSqr(near) < RANGE * RANGE) ServerPlayNetworking.send(pl, p);
+			if (pl.position().distanceToSqr(near) < RANGE * RANGE) PacketDistributor.sendToPlayer(pl, p);
 		}
 	}
 
@@ -125,7 +125,7 @@ public final class Effects {
 	/** Grande fulmine dal cielo, solo visivo: niente danni, fuoco o creeper carichi. */
 	/** Fulmine vero di Minecraft (si vede e si sente come quello del temporale), ma senza fuoco e senza danno vanilla. */
 	public static void realLightning(ServerLevel level, Vec3 at, net.minecraft.world.entity.player.Player cause) {
-		net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		net.minecraft.world.entity.LightningBolt bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
 		if (bolt == null) return;
 		bolt.snapTo(at.x, at.y, at.z);
 		bolt.setVisualOnly(true);

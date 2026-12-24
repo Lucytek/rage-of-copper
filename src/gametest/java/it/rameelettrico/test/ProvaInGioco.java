@@ -1,31 +1,26 @@
 package it.rameelettrico.test;
 
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 
-/** Prova automatica: apre un mondo, usa armi e blocchi della mod e scatta foto (build/run/clientGameTest/screenshots). */
-public class ProvaInGioco implements FabricClientGameTest {
-	private static void hit(ClientGameTestContext ctx, String what) {
+/** Prova automatica: apre un mondo, usa armi e blocchi della mod e scatta foto (run/prova/screenshots). */
+final class ProvaInGioco {
+	private ProvaInGioco() {}
+
+	private static void hit(Regia ctx, String what) {
 		ctx.runOnClient(mc -> System.out.println("[PROVA] " + what + ": " + mc.hitResult.getType() + " " + mc.hitResult.getLocation()));
 	}
 
 	/** Foto pulita: niente notifiche in alto. */
-	private static void shot(ClientGameTestContext ctx, String name) {
-		ctx.runOnClient(mc -> mc.getToastManager().clear());
+	private static void shot(Regia ctx, String name) {
+		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
 		ctx.waitTick();
 		ctx.takeScreenshot(name);
 	}
 
-	@Override
-	public void runTest(ClientGameTestContext ctx) {
-		ctx.getInput().resizeWindow(1600, 900);
-		try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
-			sp.getClientWorld().waitForChunksRender();
-			TestServerContext s = sp.getServer();
+	static void run(Regia ctx) {
+		{
+			Regia.Server s = ctx.createFlatWorld();
 			s.runCommand("gamemode creative @a");
 			s.runCommand("time set noon");
 			s.runCommand("tp @a 0.5 -60 0.5 0 29");
@@ -52,7 +47,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			shot(ctx, "01_barra");
 			// da qui foto senza interfaccia, come con F1
-			ctx.runOnClient(mc -> mc.options.hideGui = true);
+			ctx.runOnClient(mc -> mc.gui.hud.toggle());
 
 			// menu creativo della mod
 			ctx.runOnClient(mc -> {
@@ -61,14 +56,14 @@ public class ProvaInGioco implements FabricClientGameTest {
 					f.setAccessible(true);
 					f.set(null, it.rameelettrico.block.ModBlocks.TAB);
 				} catch (Exception e) { System.out.println("[PROVA] scheda campo: " + e); }
-				mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
+				mc.gui.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
 			});
 			ctx.waitTicks(5);
 			ctx.runOnClient(mc -> {
 				try {
 					var m = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
 					m.setAccessible(true);
-					m.invoke(mc.screen, it.rameelettrico.block.ModBlocks.TAB);
+					m.invoke(mc.gui.screen(), it.rameelettrico.block.ModBlocks.TAB);
 				} catch (Exception e) { System.out.println("[PROVA] scheda: " + e); }
 			});
 			ctx.waitTicks(5);
@@ -114,11 +109,11 @@ public class ProvaInGioco implements FabricClientGameTest {
 			shot(ctx, "09b_bobina_dopo");
 			s.runCommand("tp @a 0.5 -60 0.5 -45 22");
 			ctx.waitTicks(5);
-			sp.getServer().runOnServer(srv -> {
+			s.runOnServer(srv -> {
 				var lvl = srv.overworld();
 				for (int x = -4; x <= 5; x++) for (int y = -61; y <= -57; y++) for (int z = -4; z <= 5; z++) {
 					var bp = new net.minecraft.core.BlockPos(x, y, z);
-					if (lvl.getBlockState(bp).is(net.minecraft.world.level.block.Blocks.OXIDIZED_COPPER)) System.out.println("[PROVA] rame ossidato piazzato in " + bp);
+					if (lvl.getBlockState(bp).is(net.minecraft.world.level.block.Blocks.COPPER_BLOCK.weathering().oxidized())) System.out.println("[PROVA] rame ossidato piazzato in " + bp);
 				}
 			});
 			ctx.waitTicks(10);
@@ -157,8 +152,8 @@ public class ProvaInGioco implements FabricClientGameTest {
 			s.runOnServer(srv -> {
 				var be = (it.rameelettrico.block.AltarBlockEntity) srv.overworld().getBlockEntity(new net.minecraft.core.BlockPos(0, -60, 2));
 				var inv = be.inventory();
-				for (int i = 0; i < 3; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OXIDIZED_COPPER));
-				for (int i = 3; i < 9; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK));
+				for (int i = 0; i < 3; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK.weathering().oxidized()));
+				for (int i = 3; i < 9; i++) inv.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK.weathering().unaffected()));
 				inv.setItem(4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_AXE));
 			});
 			ctx.waitTicks(30);
@@ -203,7 +198,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(0, -62, -15, 20, -55, 5), e -> true))
-					System.out.println("[PROVA] lancia " + e.getTags() + " x=" + e.getX() + " z=" + e.getZ() + " vita=" + e.getHealth());
+					System.out.println("[PROVA] lancia " + e.entityTags() + " x=" + e.getX() + " z=" + e.getZ() + " vita=" + e.getHealth());
 			});
 			s.runCommand("kill @e[type=husk]");
 
@@ -243,7 +238,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 	}
 
 	/** Piccone: crepe e scintille del colore dei fulmini in modalità veloce. */
-	private static void piccone(ClientGameTestContext ctx, TestServerContext s) {
+	private static void piccone(Regia ctx, Regia.Server s) {
 		s.runCommand("gamemode survival @a");
 		s.runCommand("item replace entity @a hotbar.7 with minecraft:copper_ingot 64");
 		s.runCommand("item replace entity @a hotbar.2 with rame_elettrico:infused_iron_pickaxe");
@@ -269,13 +264,13 @@ public class ProvaInGioco implements FabricClientGameTest {
 		ctx.runOnClient(mc -> System.out.println("[PROVA] piccone boost=" + mc.player.getMainHandItem().get(it.rameelettrico.ModComponents.MINING_BOOST)));
 	}
 
-	private static void clicRisultato(ClientGameTestContext ctx) {
-		ctx.runOnClient(mc -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, it.rameelettrico.block.AltarMenu.RESULT, 0,
-			net.minecraft.world.inventory.ClickType.PICKUP, mc.player));
+	private static void clicRisultato(Regia ctx) {
+		ctx.runOnClient(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, it.rameelettrico.block.AltarMenu.RESULT, 0,
+			net.minecraft.world.inventory.ContainerInput.PICKUP, mc.player));
 	}
 
 	/** Finestra dell'altare: vuota, ricetta completa, pochi livelli, infusione in corso, arma finita e presa. */
-	private static void altare(ClientGameTestContext ctx, TestServerContext s) {
+	private static void altare(Regia ctx, Regia.Server s) {
 		// in italiano: la foto della ricetta va nel README
 		ctx.runOnClient(mc -> {
 			mc.getLanguageManager().setSelected("it_it");
@@ -295,8 +290,8 @@ public class ProvaInGioco implements FabricClientGameTest {
 		// Maiusc+clic sui tre slot della barra rapida
 		for (int i = 0; i < 3; i++) {
 			int slot = 37 + i;
-			ctx.runOnClient(mc -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot, 0,
-				net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player));
+			ctx.runOnClient(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0,
+				net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player));
 			ctx.waitTicks(2);
 		}
 		ctx.waitTicks(5);
@@ -318,7 +313,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 		s.runCommand("gamemode creative @a");
 	}
 
-	private static void trial(ClientGameTestContext ctx, TestServerContext s) {
+	private static void trial(Regia ctx, Regia.Server s) {
 		{
 			// ---- TRIAL CHAMBER: altare e bobina in una stanza (probabilità forzata al 100% per la prova) ----
 			s.runCommand("gamemode spectator @a");
@@ -365,7 +360,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			}		}
 	}
 
-	private static void martello(ClientGameTestContext ctx, TestServerContext s) {
+	private static void martello(Regia ctx, Regia.Server s) {
 		{
 			// ---- MARTELLO: colpo dall'alto con i fulmini veri ----
 			s.runCommand("item replace entity @a hotbar.4 with rame_elettrico:infused_mace");
@@ -420,7 +415,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 		}
 	}
 
-	private static void acqua(ClientGameTestContext ctx, TestServerContext s) {
+	private static void acqua(Regia ctx, Regia.Server s) {
 		{
 			// ---- ACQUA: la scossa si propaga per 7 blocchi ----
 			s.runCommand("gamemode survival @a");
@@ -447,7 +442,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			s.runOnServer(srv -> {
 				for (var e : srv.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(45, -63, -15, 75, -55, 20), e -> true))
-					System.out.println("[PROVA] acqua " + e.getTags() + " vita=" + e.getHealth());
+					System.out.println("[PROVA] acqua " + e.entityTags() + " vita=" + e.getHealth());
 				System.out.println("[PROVA] acqua dopo: giocatore=" + srv.getPlayerList().getPlayers().get(0).getHealth());
 			});
 			s.runCommand("kill @e[type=husk]");

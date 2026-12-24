@@ -9,8 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +24,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Piccone infuso:
@@ -53,46 +59,57 @@ public final class Mining {
 	private Mining() {}
 
 	public static void init() {
-		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-			if (!(level instanceof ServerLevel sl)) return;
+		// l'evento arriva prima della rottura: si aspetta la fine del tick e si controlla che il blocco sia sparito davvero
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BreakBlockEvent event) -> {
+			if (!(event.getLevel() instanceof ServerLevel level)) return;
+			Player player = event.getPlayer();
 			ItemStack tool = player.getMainHandItem();
-			if (!(tool.getItem() instanceof InfusedPickaxeItem inf)) return;
-			if (Charge.get(tool) <= 0) return;
-			Data d = DATA.computeIfAbsent(player.getUUID(), k -> new Data());
-			Vec3 c = Vec3.atCenterOf(pos);
-
-			if (Copper.count(player) <= 0) {
-				if (d.streak > 0 || d.fast) stop(sl, player, tool, d, "Niente rame: niente boost e niente triplo.");
-				return;
-			}
-			if (!state.is(BlockTags.MINEABLE_WITH_PICKAXE)) return;
-
-			d.streak++;
-			d.count++;
-			d.last = sl.getGameTime();
-			if (d.count % 5 == 0) {
-				Copper.take(player, 1);
-				Charge.drainHits(tool, 1);
-			}
-			tool.set(ModComponents.MINING_BOOST, 0.5F * Math.min(1F, d.streak / (float) STREAK_MAX));
-
-			// drop triplo sui minerali: 1 su 3, solo senza Fortuna
-			if (state.is(ORES) && !hasFortune(sl, tool) && sl.getRandom().nextInt(3) == 0) {
-				List<ItemStack> drops = Block.getDrops(state, sl, pos, blockEntity, player, tool);
-				for (int i = 0; i < 2; i++) for (ItemStack s : drops) Block.popResource(sl, pos, s.copy());
-				Effects.strike(sl, c, 3.5);
-				Effects.sound(sl, c, ModSounds.ZAP, 0.9F, 1.3F);
-				HitLogic.actionbar(player, Component.literal("Drop ×3!").withStyle(ChatFormatting.AQUA));
-			}
-
-			if (d.fast) {
-				// ogni blocco rotto in modalità veloce: un fulmine sul blocco
-				Effects.strike(sl, c, 3.0);
-				Effects.sound(sl, c, ModSounds.ZAP_SMALL, 0.6F, 1.4F);
-			} else if (d.streak >= STREAK_MAX) {
-				start(sl, player, c, d);
-			}
+			if (!(tool.getItem() instanceof InfusedPickaxeItem) || Charge.get(tool) <= 0) return;
+			BlockPos pos = event.getPos().immutable();
+			BlockState state = event.getState();
+			BlockEntity blockEntity = level.getBlockEntity(pos);
+			Sched.later(1, () -> {
+				if (!level.getBlockState(pos).is(state.getBlock())) mined(level, player, tool, pos, state, blockEntity);
+			});
 		});
+	}
+
+	/** Un blocco rotto col piccone: serie, costi, drop triplo e modalità veloce. */
+	private static void mined(ServerLevel sl, Player player, ItemStack tool, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
+		Data d = DATA.computeIfAbsent(player.getUUID(), k -> new Data());
+		Vec3 c = Vec3.atCenterOf(pos);
+
+		if (Copper.count(player) <= 0) {
+			if (d.streak > 0 || d.fast) stop(sl, player, tool, d, "Niente rame: niente boost e niente triplo.");
+			return;
+		}
+		if (!state.is(BlockTags.MINEABLE_WITH_PICKAXE)) return;
+
+		d.streak++;
+		d.count++;
+		d.last = sl.getGameTime();
+		if (d.count % 5 == 0) {
+			Copper.take(player, 1);
+			Charge.drainHits(tool, 1);
+		}
+		tool.set(ModComponents.MINING_BOOST, 0.5F * Math.min(1F, d.streak / (float) STREAK_MAX));
+
+		// drop triplo sui minerali: 1 su 3, solo senza Fortuna
+		if (state.is(ORES) && !hasFortune(sl, tool) && sl.getRandom().nextInt(3) == 0) {
+			List<ItemStack> drops = Block.getDrops(state, sl, pos, blockEntity, player, tool);
+			for (int i = 0; i < 2; i++) for (ItemStack s : drops) Block.popResource(sl, pos, s.copy());
+			Effects.strike(sl, c, 3.5);
+			Effects.sound(sl, c, ModSounds.ZAP, 0.9F, 1.3F);
+			HitLogic.actionbar(player, Component.literal("Drop ×3!").withStyle(ChatFormatting.AQUA));
+		}
+
+		if (d.fast) {
+			// ogni blocco rotto in modalità veloce: un fulmine sul blocco
+			Effects.strike(sl, c, 3.0);
+			Effects.sound(sl, c, ModSounds.ZAP_SMALL, 0.6F, 1.4F);
+		} else if (d.streak >= STREAK_MAX) {
+			start(sl, player, c, d);
+		}
 	}
 
 	private static boolean hasFortune(ServerLevel level, ItemStack tool) {

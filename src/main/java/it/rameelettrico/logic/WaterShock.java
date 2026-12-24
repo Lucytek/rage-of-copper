@@ -3,7 +3,6 @@ package it.rameelettrico.logic;
 import it.rameelettrico.ModSounds;
 import it.rameelettrico.net.ShockPayload;
 import java.util.List;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Colpire con un'arma infusa stando in acqua: la scossa si propaga nell'acqua per 7 blocchi.
@@ -90,13 +90,13 @@ public final class WaterShock {
 				Effects.sparks(level, Effects.chest(e), 8, 0.25);
 				e.invulnerableTime = 0;
 				e.hurtServer(level, level.damageSources().lightningBolt(), DAMAGE);
-				if (e instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, new ShockPayload(10));
+				if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new ShockPayload(10));
 			});
 		}
 		Sched.later(1, () -> {
 			player.invulnerableTime = 0;
 			player.hurtServer(level, level.damageSources().lightningBolt(), DAMAGE);
-			if (player instanceof ServerPlayer sp) ServerPlayNetworking.send(sp, new ShockPayload(10));
+			if (player instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new ShockPayload(10));
 		});
 	}
 }

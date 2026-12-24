@@ -1,0 +1,31 @@
+license = "MIT"
+issueTrackerURL = "https://github.com/Lucytek/rage-of-copper/issues"
+
+[[mods]]
+modId = "rame_elettrico"
+version = "${version}"
+displayName = "Rage of Copper"
+authors = "Lucytek"
+displayURL = "https://github.com/Lucytek/rage-of-copper"
+iconFile = "assets/rame_elettrico/icon.png"
+description = "Infondi il rame nelle armi di ferro e d'oro: ogni colpo scarica elettricità. Si ricaricano nella bobina di Tesla."
+
+[[mixins]]
+config = "rame_elettrico.mixins.json"
+
+[[mixins]]
+config = "rame_elettrico.client.mixins.json"
+
+[[dependencies.rame_elettrico]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rame_elettrico]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"

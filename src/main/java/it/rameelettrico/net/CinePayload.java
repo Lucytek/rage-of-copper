@@ -2,8 +2,8 @@ package it.rameelettrico.net;
 
 import it.rameelettrico.RameElettrico;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server → client: parte la scena del colpo dall'alto col martello, lunga {@code millis} millisecondi. */
 public record CinePayload(double x, double y, double z, int millis) implements CustomPacketPayload {

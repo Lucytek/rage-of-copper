@@ -2,8 +2,9 @@ package it.rameelettrico.logic;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Piccolo programmatore di azioni ritardate (in tick di server), per fulmini in sequenza e animazioni. */
 public final class Sched {
@@ -15,7 +16,7 @@ public final class Sched {
 	private Sched() {}
 
 	public static void init() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
 			TASKS.addAll(ADD);
 			ADD.clear();
 			TASKS.removeIf(t -> {
@@ -28,7 +29,7 @@ public final class Sched {
 				return true;
 			});
 		});
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+		NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> {
 			TASKS.clear();
 			ADD.clear();
 		});

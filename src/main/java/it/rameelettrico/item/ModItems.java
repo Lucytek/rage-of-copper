@@ -17,7 +17,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
@@ -90,7 +89,7 @@ public final class ModItems {
 		return p.durability(m.durability())
 			.repairable(m.repairItems())
 			.enchantable(m.enchantmentValue())
-			.component(DataComponents.DAMAGE_TYPE, new EitherHolder<>(DamageTypes.SPEAR))
+			.delayedHolderComponent(DataComponents.DAMAGE_TYPE, DamageTypes.SPEAR)
 			.component(DataComponents.ATTACK_RANGE, new AttackRange(2.0F, 4.5F, 2.0F, 6.5F, 0.125F, 0.5F))
 			.component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, (int) (speed * 20.0F)))
 			.attributes(ItemAttributeModifiers.builder()

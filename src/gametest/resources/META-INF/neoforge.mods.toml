@@ -1,0 +1,7 @@
+license = "MIT"
+
+[[mods]]
+modId = "rame_elettrico_test"
+version = "1"
+displayName = "Rage of Copper, prove"
+authors = "Lucytek"

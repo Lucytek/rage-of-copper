@@ -6,14 +6,11 @@ import it.rameelettrico.net.ShockPayload;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -23,6 +20,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Regole dei colpi corpo a corpo.
@@ -86,15 +87,19 @@ public final class HitLogic {
 	}
 
 	public static void init() {
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_WORLD_TICK.register(HitLogic::tickFall);
-		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (!(level instanceof ServerLevel sl)) return InteractionResult.PASS;
+		NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
+			if (event.getLevel() instanceof ServerLevel sl) tickFall(sl);
+		});
+		NeoForge.EVENT_BUS.addListener((AttackEntityEvent event) -> {
+			Player player = event.getEntity();
+			if (!(player.level() instanceof ServerLevel sl)) return;
 			ItemStack stack = player.getMainHandItem();
-			if (!(stack.getItem() instanceof Infused inf)) return InteractionResult.PASS;
+			if (!(stack.getItem() instanceof Infused inf)) return;
 
 			if (Charge.get(stack) <= 0) {
 				emptyFeedback(sl, player);
-				return InteractionResult.FAIL;
+				event.setCanceled(true);
+				return;
 			}
 
 			int ingots = Copper.count(player);
@@ -118,7 +123,6 @@ public final class HitLogic {
 				actionbar(player, Component.literal("Solo " + ingots + (ingots == 1 ? " lingotto" : " lingotti") + ": il colpo caricato ne vuole " + need + ", parte un colpo normale.").withStyle(ChatFormatting.GOLD));
 			}
 			CTX.put(player.getUUID(), new Ctx(mode, sl.getGameTime(), fallback));
-			return InteractionResult.PASS;
 		});
 	}
 
@@ -299,7 +303,7 @@ public final class HitLogic {
 
 	private static void pvp(LivingEntity attacker, LivingEntity target) {
 		if (target instanceof ServerPlayer sp && sp != attacker) {
-			ServerPlayNetworking.send(sp, new ShockPayload(28));
+			PacketDistributor.sendToPlayer(sp, new ShockPayload(28));
 		}
 	}
 
@@ -309,6 +313,6 @@ public final class HitLogic {
 	}
 
 	public static void actionbar(Player player, Component text) {
-		player.displayClientMessage(text, true);
+		player.sendOverlayMessage(text);
 	}
 }

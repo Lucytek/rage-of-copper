@@ -1,7 +1,7 @@
 package it.rameelettrico.client;
 
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -33,7 +33,7 @@ public final class ShockOverlay {
 		if (flash < 0.02F) flash = 0;
 	}
 
-	public static void render(GuiGraphics g, DeltaTracker delta) {
+	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		if (flash > 0) g.fill(0, 0, g.guiWidth(), g.guiHeight(), ((int) (110 * flash) << 24) | 0xDFFBFF);
 		if (left <= 0) return;
 		int w = g.guiWidth(), h = g.guiHeight();

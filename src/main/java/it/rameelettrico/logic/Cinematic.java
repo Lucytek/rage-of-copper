@@ -1,9 +1,9 @@
 package it.rameelettrico.logic;
 
 import it.rameelettrico.net.CinePayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Colpo dall'alto col martello: scena di 2 secondi a tempo normale. La telecamera esce di tre quarti,
@@ -19,6 +19,6 @@ public final class Cinematic {
 	private Cinematic() {}
 
 	public static void start(ServerPlayer player, Vec3 target) {
-		ServerPlayNetworking.send(player, new CinePayload(target.x, target.y, target.z, MILLIS));
+		PacketDistributor.sendToPlayer(player, new CinePayload(target.x, target.y, target.z, MILLIS));
 	}
 }

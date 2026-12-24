@@ -1,9 +1,9 @@
 {
 	"required": true,
 	"package": "it.rameelettrico.client.mixin",
-	"compatibilityLevel": "JAVA_21",
+	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"GuiGraphicsMixin",
+		"GuiGraphicsExtractorMixin",
 		"MultiPlayerGameModeAccessor",
 		"CameraMixin",
 		"PlayerModelMixin",

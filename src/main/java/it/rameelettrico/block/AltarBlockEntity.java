@@ -1,5 +1,6 @@
 package it.rameelettrico.block;
 
+import com.mojang.math.Transformation;
 import it.rameelettrico.ModSounds;
 import it.rameelettrico.item.ModItems;
 import it.rameelettrico.logic.Charge;
@@ -8,26 +9,22 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import com.mojang.math.Transformation;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.phys.AABB;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -36,8 +33,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Altare ossidato. Griglia 3×3: in alto 3 blocchi di rame ossidato, al centro l'arma vanilla, negli altri
@@ -80,11 +80,11 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 	}
 
 	public static boolean isTopBlock(ItemStack s) {
-		return s.is(Items.OXIDIZED_COPPER) || s.is(Items.WAXED_OXIDIZED_COPPER);
+		return s.is(Items.COPPER_BLOCK.weathering().oxidized()) || s.is(Items.COPPER_BLOCK.waxed().oxidized());
 	}
 
 	public static boolean isSideBlock(ItemStack s) {
-		return s.is(Items.COPPER_BLOCK) || s.is(Items.WAXED_COPPER_BLOCK);
+		return s.is(Items.COPPER_BLOCK.weathering().unaffected()) || s.is(Items.COPPER_BLOCK.waxed().unaffected());
 	}
 
 	public static boolean isWeapon(ItemStack s) {
@@ -132,16 +132,16 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 	private static final String TAG_WEAPON = "rame_elettrico_altar";
 	/** Diverso per ogni altare: due altari vicini non si cancellano i blocchi a vicenda. */
 	private final String tagOrb = "rame_elettrico_altar_orb_" + worldPosition.asLong();
-	private @Nullable Display.ItemDisplay weaponDisplay;
+	private Display.@Nullable ItemDisplay weaponDisplay;
 	private final List<Display.ItemDisplay> orbs = new ArrayList<>();
 	private float spin;
 
 	private List<Display.ItemDisplay> find(ServerLevel sl, String tag, double reach) {
-		return sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(worldPosition.above()).inflate(reach, 2, reach), e -> e.getTags().contains(tag));
+		return sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(worldPosition.above()).inflate(reach, 2, reach), e -> e.entityTags().contains(tag));
 	}
 
 	private Display.ItemDisplay spawn(ServerLevel sl, String tag, ItemStack stack, Vec3 at, float scale) {
-		Display.ItemDisplay d = EntityType.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
+		Display.ItemDisplay d = EntityTypes.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
 		d.snapTo(at.x, at.y, at.z);
 		d.addTag(tag);
 		d.setItemTransform(ItemDisplayContext.FIXED);
@@ -195,7 +195,7 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 		// gli 8 blocchi (veri, in miniatura) girano attorno all'arma, si stringono e ci si fondono dentro
 		if (be.orbs.isEmpty()) {
 			be.clearOrbs(sl); // quelli rimasti se il mondo è stato chiuso a metà infusione
-			for (int i = 0; i < 8; i++) be.orbs.add(be.spawn(sl, be.tagOrb, new ItemStack(i < 3 ? Items.OXIDIZED_COPPER : Items.COPPER_BLOCK), top, 0.35F));
+			for (int i = 0; i < 8; i++) be.orbs.add(be.spawn(sl, be.tagOrb, new ItemStack(i < 3 ? Items.COPPER_BLOCK.weathering().oxidized() : Items.COPPER_BLOCK.weathering().unaffected()), top, 0.35F));
 		}
 		double radius = 1.6 * (1 - k) + 0.1;
 		for (int i = 0; i < be.orbs.size(); i++) {

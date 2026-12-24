@@ -11,15 +11,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /** Il blocco di rame sulla bobina: cade sul piano, si sbriciola e i suoi pezzi volano verso l'arma. */
 final class CoilFuelBlock {
@@ -28,7 +28,7 @@ final class CoilFuelBlock {
 	private static final float BLOCK_SIZE = 0.4F;
 
 	private final TeslaCoilBlockEntity coil;
-	private @Nullable Display.ItemDisplay block;
+	private Display.@Nullable ItemDisplay block;
 	private final List<Frag> frags = new ArrayList<>();
 	private final List<Frag> chips = new ArrayList<>();
 	private int detached;
@@ -56,7 +56,7 @@ final class CoilFuelBlock {
 
 	void spawn(ServerLevel sl) {
 		remove(sl);
-		Display.ItemDisplay d = EntityType.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
+		Display.ItemDisplay d = EntityTypes.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
 		if (d == null) return;
 		Vec3 p = coil.platform().add(0, 2.5, 0);
 		d.snapTo(p.x, p.y, p.z);
@@ -64,13 +64,13 @@ final class CoilFuelBlock {
 		d.setItemTransform(ItemDisplayContext.FIXED);
 		d.setPosRotInterpolationDuration(2);
 		d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE), new Quaternionf()));
-		d.setItemStack(coil.fuel.isEmpty() ? new ItemStack(Items.OXIDIZED_COPPER) : coil.fuel.copy());
+		d.setItemStack(coil.fuel.isEmpty() ? new ItemStack(Items.COPPER_BLOCK.weathering().oxidized()) : coil.fuel.copy());
 		sl.addFreshEntity(d);
 		block = d;
 	}
 
 	private Display.ItemDisplay piece(ServerLevel sl, Vec3 at, float size) {
-		Display.ItemDisplay d = EntityType.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
+		Display.ItemDisplay d = EntityTypes.ITEM_DISPLAY.create(sl, EntitySpawnReason.TRIGGERED);
 		if (d == null) return null;
 		d.snapTo(at.x, at.y, at.z);
 		d.addTag(TAG_BLOCK);
@@ -78,7 +78,7 @@ final class CoilFuelBlock {
 		d.setPosRotInterpolationDuration(1);
 		d.setTransformationInterpolationDuration(1);
 		d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(size, size, size), new Quaternionf()));
-		d.setItemStack(coil.fuel.isEmpty() ? new ItemStack(Items.OXIDIZED_COPPER) : coil.fuel.copy());
+		d.setItemStack(coil.fuel.isEmpty() ? new ItemStack(Items.COPPER_BLOCK.weathering().oxidized()) : coil.fuel.copy());
 		sl.addFreshEntity(d);
 		return d;
 	}
@@ -188,13 +188,13 @@ final class CoilFuelBlock {
 		frags.clear();
 		chips.clear();
 		detached = 0;
-		for (Display.ItemDisplay d : sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(coil.getBlockPos()).expandTowards(0, 3, 0), e -> e.getTags().contains(TAG_BLOCK))) d.discard();
+		for (Display.ItemDisplay d : sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(coil.getBlockPos()).expandTowards(0, 3, 0), e -> e.entityTags().contains(TAG_BLOCK))) d.discard();
 	}
 
 	/** Colore dell'energia che sale dal blocco, secondo la sua patina. */
 	int color() {
-		if (coil.fuel.is(Items.EXPOSED_COPPER) || coil.fuel.is(Items.WAXED_EXPOSED_COPPER)) return 0xC98B6B;
-		if (coil.fuel.is(Items.WEATHERED_COPPER) || coil.fuel.is(Items.WAXED_WEATHERED_COPPER)) return 0x6FC893;
+		if (coil.fuel.is(Items.COPPER_BLOCK.weathering().exposed()) || coil.fuel.is(Items.COPPER_BLOCK.waxed().exposed())) return 0xC98B6B;
+		if (coil.fuel.is(Items.COPPER_BLOCK.weathering().weathered()) || coil.fuel.is(Items.COPPER_BLOCK.waxed().weathered())) return 0x6FC893;
 		return 0x4FE0C0;
 	}
 }
