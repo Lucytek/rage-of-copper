@@ -10,12 +10,15 @@ import it.rameelettrico.logic.Charge;
 import it.rameelettrico.logic.Mining;
 import it.rameelettrico.logic.WaterShock;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -209,6 +212,24 @@ final class ProvaRegole {
 	private static int dropped(GameTestHelper h, Item item) {
 		return h.getLevel().getEntitiesOfClass(ItemEntity.class, h.getBounds().inflate(2), e -> e.getItem().is(item))
 			.stream().mapToInt(e -> e.getItem().getCount()).sum();
+	}
+
+	/** I messaggi esistono in tutte e due le lingue, con gli stessi numeri dentro, e si compongono senza errori. */
+	static void messaggiTradotti(GameTestHelper h) {
+		Map<String, String> it = language("it_it"), en = language("en_us");
+		check(h, it.keySet().equals(en.keySet()), "voci diverse tra italiano e inglese");
+		for (String key : en.keySet()) {
+			check(h, it.get(key).split("%s", -1).length == en.get(key).split("%s", -1).length, "numeri diversi in " + key);
+			String text = net.minecraft.network.chat.Component.translatable(key, 1, 2).getString();
+			check(h, text.equals(en.get(key).replaceFirst("%s", "1").replaceFirst("%s", "2").replace("%%", "%")), key + " -> " + text);
+		}
+		h.succeed();
+	}
+
+	private static Map<String, String> language(String code) {
+		Map<String, String> out = new HashMap<>();
+		Language.loadFromJson(it.rameelettrico.RameElettrico.class.getResourceAsStream("/assets/rame_elettrico/lang/" + code + ".json"), out::put);
+		return out;
 	}
 
 	/** In acqua la scossa toglie 1 anche a chi colpisce. */

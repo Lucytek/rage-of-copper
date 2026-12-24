@@ -70,8 +70,8 @@ public class RameElettricoClient {
 		ItemStack stack = event.getItemStack();
 		if (!(stack.getItem() instanceof Infused inf)) return;
 		List<Component> lines = event.getToolTip();
-		lines.add(1, Component.literal("Carica: " + Charge.shown(stack) + "/" + inf.maxCharge()).withStyle(ChatFormatting.AQUA));
-		if (inf.gold()) lines.add(2, Component.literal("Oro: +30% di danno, 1,7 cariche a colpo").withStyle(ChatFormatting.GOLD));
+		lines.add(1, Component.translatable("tooltip.rame_elettrico.charge", Charge.shown(stack), inf.maxCharge()).withStyle(ChatFormatting.AQUA));
+		if (inf.gold()) lines.add(2, Component.translatable("tooltip.rame_elettrico.gold").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Modalità veloce del piccone: scintille disegnate (non particelle) nelle crepe del blocco che stai rompendo. */

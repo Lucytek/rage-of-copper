@@ -120,7 +120,7 @@ public final class HitLogic {
 			if ((mode == Mode.CHARGED || mode == Mode.SMASH) && ingots < need) {
 				mode = Mode.NORMAL;
 				fallback = true;
-				actionbar(player, Component.literal("Solo " + ingots + (ingots == 1 ? " lingotto" : " lingotti") + ": il colpo caricato ne vuole " + need + ", parte un colpo normale.").withStyle(ChatFormatting.GOLD));
+				actionbar(player, Component.translatable(ingots == 1 ? "message.rame_elettrico.charged_hit.one_ingot" : "message.rame_elettrico.charged_hit.few_ingots", ingots, need).withStyle(ChatFormatting.GOLD));
 			}
 			CTX.put(player.getUUID(), new Ctx(mode, sl.getGameTime(), fallback));
 		});
@@ -171,7 +171,7 @@ public final class HitLogic {
 		CTX.remove(attacker.getUUID());
 		Mode mode = c == null ? Mode.NORMAL : c.mode;
 		if (mode == Mode.NO_COPPER) {
-			actionbar(player, Component.literal("Niente rame nell'inventario: l'arma fa solo 1 di danno.").withStyle(ChatFormatting.RED));
+			actionbar(player, Component.translatable("message.rame_elettrico.no_copper").withStyle(ChatFormatting.RED));
 			return;
 		}
 
@@ -308,7 +308,7 @@ public final class HitLogic {
 	}
 
 	public static void emptyFeedback(ServerLevel level, Player player) {
-		actionbar(player, Component.literal("Carica a zero: l'arma è spenta. Ricaricala nella bobina di Tesla.").withStyle(ChatFormatting.RED));
+		actionbar(player, Component.translatable("message.rame_elettrico.no_charge").withStyle(ChatFormatting.RED));
 		Effects.sound(level, player, ModSounds.EMPTY, 0.6F, 1.0F);
 	}
 

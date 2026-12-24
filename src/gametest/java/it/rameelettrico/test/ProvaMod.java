@@ -33,6 +33,7 @@ public class ProvaMod {
 		test(event, env, "risultato", 200, ProvaRegole::risultatoComeCraftingTable);
 		test(event, env, "nove_infusioni", 200, ProvaRegole::noveInfusioni);
 		test(event, env, "piccone", 40, ProvaRegole::piccone);
+		test(event, env, "messaggi_tradotti", 20, ProvaRegole::messaggiTradotti);
 		test(event, env, "scossa_in_acqua", 20, ProvaRegole::scossaInAcqua);
 	}
 
