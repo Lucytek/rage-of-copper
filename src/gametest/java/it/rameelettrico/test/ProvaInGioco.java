@@ -34,6 +34,8 @@ public class ProvaInGioco implements FabricClientGameTest {
 			String solo = System.getenv("RAME_SOLO");
 			if (solo != null && !solo.isEmpty()) {
 				// prova mirata: solo le parti indicate (es. RAME_SOLO=martello,acqua)
+				if (solo.contains("altare")) altare(ctx, s);
+				if (solo.contains("piccone")) piccone(ctx, s);
 				if (solo.contains("trial")) trial(ctx, s);
 				if (solo.contains("martello")) martello(ctx, s);
 				if (solo.contains("acqua")) acqua(ctx, s);
@@ -215,30 +217,7 @@ public class ProvaInGioco implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			shot(ctx, "50_facce_sotto");
 
-			// ---- PICCONE: crepe del colore dei fulmini in modalità veloce ----
-			s.runCommand("gamemode survival @a");
-			s.runCommand("item replace entity @a hotbar.2 with rame_elettrico:infused_iron_pickaxe");
-			s.runCommand("fill 40 -59 -14 40 -59 -1 minecraft:stone");
-			s.runCommand("fill 40 -58 -14 40 -58 -1 minecraft:barrier");
-			s.runCommand("setblock 40 -59 -13 minecraft:deepslate");
-			ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(2));
-			for (int i = 0; i < 12; i++) {
-				s.runCommand("tp @a 40.5 -60 " + (0.5 - i) + " 180 20");
-				ctx.waitTicks(4);
-				ctx.getInput().holdKeyFor(o -> o.keyAttack, 18);
-				ctx.waitTicks(2);
-			}
-			s.runCommand("tp @a 40.5 -60 -11.5 180 20");
-			ctx.waitTicks(4);
-			s.runCommand("setblock 40 -59 -13 minecraft:obsidian");
-			ctx.getInput().holdKey(o -> o.keyAttack);
-			ctx.waitTicks(40);
-			shot(ctx, "60_piccone_crepe");
-			ctx.waitTicks(60);
-			shot(ctx, "61_piccone_crepe2");
-			ctx.getInput().releaseKey(o -> o.keyAttack);
-			ctx.runOnClient(mc -> System.out.println("[PROVA] piccone boost=" + mc.player.getMainHandItem().get(it.rameelettrico.ModComponents.MINING_BOOST)));
-
+			piccone(ctx, s);
 			acqua(ctx, s);
 
 
@@ -261,6 +240,82 @@ public class ProvaInGioco implements FabricClientGameTest {
 
 			trial(ctx, s);
 		}
+	}
+
+	/** Piccone: crepe e scintille del colore dei fulmini in modalità veloce. */
+	private static void piccone(ClientGameTestContext ctx, TestServerContext s) {
+		s.runCommand("gamemode survival @a");
+		s.runCommand("item replace entity @a hotbar.7 with minecraft:copper_ingot 64");
+		s.runCommand("item replace entity @a hotbar.2 with rame_elettrico:infused_iron_pickaxe");
+		s.runCommand("fill 40 -59 -14 40 -59 -1 minecraft:stone");
+		s.runCommand("fill 40 -58 -14 40 -58 -1 minecraft:barrier");
+		s.runCommand("setblock 40 -59 -13 minecraft:deepslate");
+		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(2));
+		for (int i = 0; i < 12; i++) {
+			s.runCommand("tp @a 40.5 -60 " + (0.5 - i) + " 180 20");
+			ctx.waitTicks(4);
+			ctx.getInput().holdKeyFor(o -> o.keyAttack, 18);
+			ctx.waitTicks(2);
+		}
+		s.runCommand("tp @a 40.5 -60 -11.5 180 20");
+		ctx.waitTicks(4);
+		s.runCommand("setblock 40 -59 -13 minecraft:obsidian");
+		ctx.getInput().holdKey(o -> o.keyAttack);
+		ctx.waitTicks(40);
+		shot(ctx, "60_piccone_crepe");
+		ctx.waitTicks(60);
+		shot(ctx, "61_piccone_crepe2");
+		ctx.getInput().releaseKey(o -> o.keyAttack);
+		ctx.runOnClient(mc -> System.out.println("[PROVA] piccone boost=" + mc.player.getMainHandItem().get(it.rameelettrico.ModComponents.MINING_BOOST)));
+	}
+
+	private static void clicRisultato(ClientGameTestContext ctx) {
+		ctx.runOnClient(mc -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, it.rameelettrico.block.AltarMenu.RESULT, 0,
+			net.minecraft.world.inventory.ClickType.PICKUP, mc.player));
+	}
+
+	/** Finestra dell'altare: vuota, ricetta completa, pochi livelli, infusione in corso, arma finita e presa. */
+	private static void altare(ClientGameTestContext ctx, TestServerContext s) {
+		// in italiano: la foto della ricetta va nel README
+		ctx.runOnClient(mc -> {
+			mc.getLanguageManager().setSelected("it_it");
+			mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
+		});
+		s.runCommand("gamemode survival @a");
+		s.runCommand("item replace entity @a hotbar.0 with minecraft:iron_sword");
+		s.runCommand("item replace entity @a hotbar.1 with minecraft:oxidized_copper 3");
+		s.runCommand("item replace entity @a hotbar.2 with minecraft:copper_block 5");
+		s.runCommand("experience set @a 12 levels");
+		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(8));
+		ctx.waitTicks(20);
+		hit(ctx, "altare");
+		ctx.getInput().pressKey(o -> o.keyUse);
+		ctx.waitTicks(10);
+		shot(ctx, "80_altare_vuoto");
+		// Maiusc+clic sui tre slot della barra rapida
+		for (int i = 0; i < 3; i++) {
+			int slot = 37 + i;
+			ctx.runOnClient(mc -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot, 0,
+				net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player));
+			ctx.waitTicks(2);
+		}
+		ctx.waitTicks(5);
+		shot(ctx, "81_altare_ricetta");
+		s.runCommand("experience set @a 8 levels");
+		ctx.waitTicks(5);
+		shot(ctx, "82_altare_pochi_livelli");
+		s.runCommand("experience set @a 12 levels");
+		ctx.waitTicks(3);
+		clicRisultato(ctx);
+		ctx.waitTicks(50);
+		shot(ctx, "83_altare_infusione");
+		ctx.waitTicks(65);
+		shot(ctx, "84_altare_finito");
+		clicRisultato(ctx);
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> System.out.println("[PROVA] altare arma in mano: " + mc.player.containerMenu.getCarried() + " livelli=" + mc.player.experienceLevel));
+		ctx.setScreen(() -> null);
+		s.runCommand("gamemode creative @a");
 	}
 
 	private static void trial(ClientGameTestContext ctx, TestServerContext s) {

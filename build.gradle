@@ -26,7 +26,7 @@ fabricApi {
 	configureTests {
 		createSourceSet = true
 		modId = "rame_elettrico_test"
-		enableGameTests = false
+		enableGameTests = true
 		enableClientGameTests = true
 		eula = true
 	}

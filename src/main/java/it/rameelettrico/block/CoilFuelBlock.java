@@ -85,9 +85,7 @@ final class CoilFuelBlock {
 
 	/** Il blocco intero, appena caduto, diventa 27 frammenti allineati che sembrano ancora un blocco solo. */
 	private void shatter(ServerLevel sl) {
-		if (block != null) block.discard();
-		block = null;
-		frags.clear();
+		remove(sl);
 		RandomSource r = sl.getRandom();
 		float s = BLOCK_SIZE / GRID;
 		Vec3 base = coil.platform();
@@ -190,7 +188,7 @@ final class CoilFuelBlock {
 		frags.clear();
 		chips.clear();
 		detached = 0;
-		for (Display.ItemDisplay d : sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(coil.getBlockPos()).inflate(1, 4, 1), e -> e.getTags().contains(TAG_BLOCK))) d.discard();
+		for (Display.ItemDisplay d : sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(coil.getBlockPos()).expandTowards(0, 3, 0), e -> e.getTags().contains(TAG_BLOCK))) d.discard();
 	}
 
 	/** Colore dell'energia che sale dal blocco, secondo la sua patina. */

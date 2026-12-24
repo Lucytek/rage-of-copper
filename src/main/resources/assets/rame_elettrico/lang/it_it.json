@@ -25,5 +25,6 @@
   "subtitles.rame_elettrico.tesla_burst": "Scarica della bobina",
   "subtitles.rame_elettrico.burn": "Rame che brucia",
   "subtitles.rame_elettrico.infuse": "Infusione",
-  "subtitles.rame_elettrico.infuse_done": "Infusione completata"
+  "subtitles.rame_elettrico.infuse_done": "Infusione completata",
+  "gui.rame_elettrico.altar.levels": "Servono %s livelli"
 }

@@ -1,13 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["RBR", "IXI", "CCC"],
+  "pattern": [
+    "RBR",
+    "IXI",
+    "CCC"
+  ],
   "key": {
-    "R": "minecraft:lightning_rod",
-    "B": "minecraft:copper_bulb",
+    "R": "#minecraft:lightning_rods",
+    "B": [
+      "minecraft:copper_bulb",
+      "minecraft:waxed_copper_bulb"
+    ],
     "I": "minecraft:copper_ingot",
     "X": "minecraft:redstone_block",
-    "C": "minecraft:copper_block"
+    "C": [
+      "minecraft:copper_block",
+      "minecraft:waxed_copper_block"
+    ]
   },
-  "result": { "id": "rame_elettrico:tesla_coil", "count": 1 }
+  "result": {
+    "id": "rame_elettrico:tesla_coil",
+    "count": 1
+  }
 }

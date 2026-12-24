@@ -6,6 +6,7 @@ import it.rameelettrico.block.ModBlocks;
 import it.rameelettrico.item.Infused;
 import it.rameelettrico.item.InfusedPickaxeItem;
 import it.rameelettrico.logic.Charge;
+import it.rameelettrico.logic.Effects;
 import it.rameelettrico.net.FxPayload;
 import it.rameelettrico.net.ShockPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -22,7 +23,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -60,7 +60,7 @@ public class RameElettricoClient implements ClientModInitializer {
 		});
 	}
 
-	/** Modalità veloce del piccone: scintille nelle crepe del blocco che stai rompendo. */
+	/** Modalità veloce del piccone: scintille disegnate (non particelle) nelle crepe del blocco che stai rompendo. */
 	private static void pickaxeSparks(Minecraft mc) {
 		if (mc.player == null || mc.level == null || mc.gameMode == null || mc.isPaused()) return;
 		ItemStack st = mc.player.getMainHandItem();
@@ -72,14 +72,13 @@ public class RameElettricoClient implements ClientModInitializer {
 		Direction face = bhr.getDirection();
 		RandomSource r = mc.level.getRandom();
 		Vec3 c = Vec3.atCenterOf(pos);
-		for (int i = 0; i < 3; i++) {
-			double u = (r.nextDouble() - 0.5) * 0.9, v = (r.nextDouble() - 0.5) * 0.9;
-			Vec3 n = new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-			Vec3 p = c.add(n.scale(0.52));
-			if (face.getAxis() == Direction.Axis.X) p = p.add(0, u, v);
-			else if (face.getAxis() == Direction.Axis.Y) p = p.add(u, 0, v);
-			else p = p.add(u, v, 0);
-			mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, n.x * 0.05 + (r.nextDouble() - 0.5) * 0.1, 0.05 + r.nextDouble() * 0.1, n.z * 0.05 + (r.nextDouble() - 0.5) * 0.1);
-		}
+		if (mc.level.getGameTime() % 3 != 0) return;
+		double u = (r.nextDouble() - 0.5) * 0.9, v = (r.nextDouble() - 0.5) * 0.9;
+		Vec3 p = c.add(new Vec3(face.getStepX(), face.getStepY(), face.getStepZ()).scale(0.52));
+		if (face.getAxis() == Direction.Axis.X) p = p.add(0, u, v);
+		else if (face.getAxis() == Direction.Axis.Y) p = p.add(u, 0, v);
+		else p = p.add(u, v, 0);
+		float[] at = {(float) p.x, (float) p.y, (float) p.z};
+		BoltRenderer.add(new FxPayload(FxPayload.SPARKS, at, Effects.RGB_CYAN, 8, 0.08F, 0, 6, false, 0, r.nextInt()));
 	}
 }

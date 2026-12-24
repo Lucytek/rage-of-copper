@@ -240,7 +240,9 @@ public final class BoltRenderer {
 
 	private static void ray(Matrix4f m, VertexConsumer vc, Vec3 c, Vec3 along, Vec3 across, float len, float w, float r, float g, float b, float alpha) {
 		Vec3 a = c.add(along.scale(len)), z = c.subtract(along.scale(len)), s = across.scale(w);
-		quadGrad(m, vc, z, c.add(s), a, c.subtract(s), r, g, b, 0F, alpha, 0F, alpha);
+		// luce piena al centro, che sfuma verso le punte e verso i lati
+		quadGrad(m, vc, c, z, c.add(s), a, r, g, b, alpha, 0F, 0F, 0F);
+		quadGrad(m, vc, c, a, c.subtract(s), z, r, g, b, alpha, 0F, 0F, 0F);
 	}
 
 	// ---------- onde d'urto ----------
@@ -282,6 +284,8 @@ public final class BoltRenderer {
 		RandomSource r = RandomSource.create(f.p.seed());
 		float life = Math.max(1, f.p.life());
 		float speed = f.p.width();
+		// le scintille lente si guardano da vicino (piccone): devono essere sottili
+		float thick = speed < 0.1F ? 0.007F : 0.035F;
 		for (int i = 0; i < f.p.count(); i++) {
 			Vec3 v = new Vec3(r.nextDouble() - 0.5, r.nextDouble() * 0.9 - 0.2, r.nextDouble() - 0.5).normalize().scale(speed * (0.5 + r.nextDouble()));
 			float own = life * (0.5F + r.nextFloat() * 0.5F);
@@ -289,7 +293,7 @@ public final class BoltRenderer {
 			float a = (float) Math.pow(1 - age / own, 1.5);
 			Vec3 p1 = sparkPos(f.c, v, age), p0 = sparkPos(f.c, v, Math.max(0, age - 1.6F));
 			List<Vec3> l = List.of(p0, p0.add(p1).scale(0.5), p1);
-			strip(l, m, vc, cam, 0.035F, f.p.color(), a, true);
+			strip(l, m, vc, cam, thick, f.p.color(), a, true);
 		}
 	}
 

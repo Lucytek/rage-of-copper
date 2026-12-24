@@ -25,5 +25,6 @@
   "subtitles.rame_elettrico.tesla_burst": "Tesla coil discharges",
   "subtitles.rame_elettrico.burn": "Copper burns",
   "subtitles.rame_elettrico.infuse": "Infusion",
-  "subtitles.rame_elettrico.infuse_done": "Infusion complete"
+  "subtitles.rame_elettrico.infuse_done": "Infusion complete",
+  "gui.rame_elettrico.altar.levels": "%s levels needed"
 }

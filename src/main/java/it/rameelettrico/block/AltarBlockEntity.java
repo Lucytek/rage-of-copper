@@ -6,7 +6,6 @@ import it.rameelettrico.logic.Charge;
 import it.rameelettrico.logic.Effects;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import com.mojang.math.Transformation;
@@ -20,6 +19,7 @@ import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Altare ossidato. Griglia 3×3: in alto 3 blocchi di rame ossidato, al centro l'arma vanilla, negli altri
- * 5 posti blocchi di rame. Con 12 livelli di esperienza il tasto "Infondi" avvia l'animazione (5 secondi):
+ * 5 posti blocchi di rame. Con 12 livelli di esperienza un clic sul risultato avvia l'animazione (5 secondi):
  * alla fine al centro c'è l'arma infusa, carica al massimo.
  */
 public class AltarBlockEntity extends BlockEntity implements MenuProvider {
@@ -91,28 +91,32 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 		return ModItems.INFUSION.containsKey(s.getItem());
 	}
 
-	/** Cosa manca per l'infusione (lista vuota = si può fare). */
-	public static List<String> missing(SimpleContainer c, Player player) {
-		List<String> m = new ArrayList<>();
-		int top = 0, side = 0;
+	/** La griglia contiene la ricetta completa: arma al centro, 3 blocchi ossidati in alto, 5 blocchi di rame attorno. */
+	public static boolean recipeComplete(Container c) {
 		for (int i = 0; i < 9; i++) {
 			ItemStack s = c.getItem(i);
-			if (i < 3) {
-				if (isTopBlock(s)) top++;
-			} else if (i != CENTER && isSideBlock(s)) side++;
+			boolean ok = i == CENTER ? isWeapon(s) : i < 3 ? isTopBlock(s) : isSideBlock(s);
+			if (!ok) return false;
 		}
-		if (!isWeapon(c.getItem(CENTER))) m.add("Arma al centro");
-		if (top < 3) m.add((3 - top) + " rame ossidato in alto");
-		if (side < 5) m.add((5 - side) + (5 - side == 1 ? " blocco" : " blocchi") + " di rame ai lati");
-		if (player != null && !player.hasInfiniteMaterials() && player.experienceLevel < LEVELS) m.add((LEVELS - player.experienceLevel) + " livelli di esperienza");
-		return m;
+		return true;
+	}
+
+	public static boolean enoughLevels(Player player) {
+		return player.hasInfiniteMaterials() || player.experienceLevel >= LEVELS;
+	}
+
+	/** L'arma infusa, carica al massimo, che esce da un'arma normale (tiene incantesimi, nome e usura). */
+	public static ItemStack infuse(ItemStack weapon) {
+		Item target = ModItems.INFUSION.get(weapon.getItem());
+		if (target == null) return ItemStack.EMPTY;
+		ItemStack infused = weapon.transmuteCopy(target, 1);
+		Charge.set(infused, Charge.max(infused));
+		return infused;
 	}
 
 	public void tryStart(Player player) {
 		if (progress > 0 || !(level instanceof ServerLevel sl)) return;
-		List<String> m = missing(inv, player);
-		if (!m.isEmpty()) {
-			// cosa manca lo mostra già la finestra dell'altare, qui solo un suono
+		if (!recipeComplete(inv) || !enoughLevels(player)) {
 			Effects.sound(sl, Vec3.atCenterOf(worldPosition), ModSounds.EMPTY, 0.6F, 1.0F);
 			return;
 		}
@@ -126,13 +130,14 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 
 	// ---------- arma e blocchi che volteggiano sopra l'altare ----------
 	private static final String TAG_WEAPON = "rame_elettrico_altar";
-	private static final String TAG_ORB = "rame_elettrico_altar_orb";
+	/** Diverso per ogni altare: due altari vicini non si cancellano i blocchi a vicenda. */
+	private final String tagOrb = "rame_elettrico_altar_orb_" + worldPosition.asLong();
 	private @Nullable Display.ItemDisplay weaponDisplay;
 	private final List<Display.ItemDisplay> orbs = new ArrayList<>();
 	private float spin;
 
-	private List<Display.ItemDisplay> find(ServerLevel sl, String tag) {
-		return sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(worldPosition.above()).inflate(2.5), e -> e.getTags().contains(tag));
+	private List<Display.ItemDisplay> find(ServerLevel sl, String tag, double reach) {
+		return sl.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(worldPosition.above()).inflate(reach, 2, reach), e -> e.getTags().contains(tag));
 	}
 
 	private Display.ItemDisplay spawn(ServerLevel sl, String tag, ItemStack stack, Vec3 at, float scale) {
@@ -150,14 +155,14 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 	private void clearOrbs(ServerLevel sl) {
 		for (Display.ItemDisplay d : orbs) d.discard();
 		orbs.clear();
-		for (Display.ItemDisplay d : find(sl, TAG_ORB)) d.discard();
+		for (Display.ItemDisplay d : find(sl, tagOrb, 2.5)) d.discard();
 	}
 
 	private void tickDisplays(ServerLevel sl) {
 		ItemStack w = inv.getItem(CENTER);
 		if (weaponDisplay != null && weaponDisplay.isRemoved()) weaponDisplay = null;
 		if (weaponDisplay == null && sl.getGameTime() % 20 == 0) {
-			List<Display.ItemDisplay> f = find(sl, TAG_WEAPON);
+			List<Display.ItemDisplay> f = find(sl, TAG_WEAPON, 0);
 			if (!f.isEmpty()) weaponDisplay = f.get(0);
 			for (int i = 1; i < f.size(); i++) f.get(i).discard();
 		}
@@ -189,7 +194,8 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 
 		// gli 8 blocchi (veri, in miniatura) girano attorno all'arma, si stringono e ci si fondono dentro
 		if (be.orbs.isEmpty()) {
-			for (int i = 0; i < 8; i++) be.orbs.add(be.spawn(sl, TAG_ORB, new ItemStack(i < 3 ? Items.OXIDIZED_COPPER : Items.COPPER_BLOCK), top, 0.35F));
+			be.clearOrbs(sl); // quelli rimasti se il mondo è stato chiuso a metà infusione
+			for (int i = 0; i < 8; i++) be.orbs.add(be.spawn(sl, be.tagOrb, new ItemStack(i < 3 ? Items.OXIDIZED_COPPER : Items.COPPER_BLOCK), top, 0.35F));
 		}
 		double radius = 1.6 * (1 - k) + 0.1;
 		for (int i = 0; i < be.orbs.size(); i++) {
@@ -224,13 +230,8 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 			be.progress = 0;
 			be.clearOrbs(sl);
 			be.setRunes(sl, 0);
-			ItemStack old = be.inv.getItem(CENTER);
-			Item target = ModItems.INFUSION.get(old.getItem());
-			if (target != null) {
-				ItemStack infused = old.transmuteCopy(target, 1);
-				Charge.set(infused, Charge.max(infused));
-				be.inv.setItem(CENTER, infused);
-			}
+			ItemStack infused = infuse(be.inv.getItem(CENTER));
+			if (!infused.isEmpty()) be.inv.setItem(CENTER, infused);
 			// lampo, fulmine finto sull'altare e anello di energia
 			Effects.visualLightning(sl, Vec3.atBottomCenterOf(pos.above()));
 			Effects.sparks(sl, top, 12, 0.5);
@@ -286,7 +287,7 @@ public class AltarBlockEntity extends BlockEntity implements MenuProvider {
 		if (level instanceof ServerLevel sl) {
 			clearOrbs(sl);
 			if (weaponDisplay != null) weaponDisplay.discard();
-			for (Display.ItemDisplay d : find(sl, TAG_WEAPON)) d.discard();
+			for (Display.ItemDisplay d : find(sl, TAG_WEAPON, 0)) d.discard();
 		}
 		if (level != null) Containers.dropContents(level, pos, inv);
 	}

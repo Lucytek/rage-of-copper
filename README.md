@@ -31,7 +31,9 @@ Metti nella finestra dell'altare:
 - 3 blocchi di **rame ossidato** nella fila in alto;
 - 5 **blocchi di rame** negli altri posti.
 
-Servono anche **12 livelli** di esperienza. Premi *Infondi*: l'arma sale sopra l'altare, i blocchi le girano intorno e si fondono, le rune si accendono e i parafulmini scoccano. Alla fine l'arma infusa è carica al massimo.
+![Ricetta dell'arma infusa nella finestra dell'altare](docs/screenshots/altare-ricetta.png)
+
+Servono anche **12 livelli** di esperienza. L'arma infusa compare a destra come in una crafting table: cliccaci sopra e l'arma sale sopra l'altare, i blocchi le girano intorno e si fondono, le rune si accendono e i parafulmini scoccano. Alla fine prendi l'arma infusa, carica al massimo, dallo stesso posto.
 
 ### Bobina di Tesla: la ricarica
 Tasto destro con l'arma infusa per appoggiarla tra i due perni, poi tasto destro con un blocco di rame: il blocco cade sul piano e si smaterializza pezzo per pezzo, i frammenti volano dentro l'arma, gli anelli si accendono dal basso e alla fine arriva lo scoppio.
@@ -70,6 +72,8 @@ Altare ossidato e bobina di Tesla a volte si trovano già pronti nelle stanze de
 
 ### Ricette (banco da lavoro)
 
+Compaiono nel libro delle ricette quando raccogli rame ossidato (altare) o un parafulmine (bobina). I blocchi di rame vanno bene anche cerati e i parafulmini di qualsiasi ossidazione.
+
 **Altare ossidato**
 ```
 rame ossidato cesellato | parafulmine          | rame ossidato cesellato
@@ -89,7 +93,7 @@ blocco di rame   | blocco di rame       | blocco di rame
 ```
 ./gradlew build
 ```
-Il jar esce in `build/libs/`. Con `./gradlew runClient` parte un Minecraft di prova con la mod; `./gradlew runClientGameTest` lancia la prova automatica che fotografa effetti e blocchi in gioco.
+Il jar esce in `build/libs/`. Con `./gradlew runClient` parte un Minecraft di prova con la mod; `./gradlew runClientGameTest` lancia la prova automatica che fotografa effetti e blocchi in gioco. `./gradlew runGameTest` prova ricette, infusioni e scossa in acqua senza aprire il gioco.
 
 La cartella `tools/` contiene gli script PowerShell che generano texture di carica, modelli delle armi, della bobina e dell'altare.
 
@@ -105,7 +109,7 @@ La cartella `tools/` contiene gli script PowerShell che generano texture di cari
 | `src/main/.../world/` | Altare e bobina nelle Trial Chamber |
 | `src/main/.../net/` | Pacchetti tra server e client |
 | `src/client/` | Disegno di fulmini, crepe e bagliori, scena del martello, finestra dell'altare |
-| `src/gametest/` | Prova automatica in gioco |
+| `src/gametest/` | Prove automatiche: regole (`ProvaRegole`) e foto in gioco (`ProvaInGioco`) |
 
 ## Crediti
 
